@@ -6,6 +6,7 @@
 #pragma once
 
 #include <okay/platform/surface.hpp>
+#include <okay/rhi/swapchain.hpp>
 #include <okay/rhi/texture.hpp>
 #include <okay/util/logger.hpp>
 #include <okay/util/object_pool.hpp>
@@ -28,7 +29,7 @@ class RenderDevice {
     Logger logger;
 
     RenderDevice(const RenderDeviceConfig& config)
-        : config(config), _surface(config.surfaceConfig) {}
+        : config(config), _surface(config.surfaceConfig), _swapchain({}) {}
 
     // lifetime
     Failable initialize();
@@ -38,12 +39,16 @@ class RenderDevice {
         return TextureHandle::invalidHandle();
     }  // TODO
 
+    TextureFormat getDepthAttachmentFormat() const;
+
    private:
     vk::Instance _vkInstance;
     vk::PhysicalDevice _vkPhysicalDevice;
     vk::Device _vkDevice;
     vk::Queue _vkGraphicsQueue;
-    vk::SwapchainKHR _swapchain;
+    vk::SurfaceKHR _vkSurface;
+
+    Swapchain _swapchain;
     Surface _surface;
 
     bool _init{false};

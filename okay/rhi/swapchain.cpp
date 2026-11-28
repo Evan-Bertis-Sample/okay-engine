@@ -4,19 +4,7 @@
 
 namespace okay::rhi {
 
-static std::vector<vk::SurfaceTransformFlagBitsKHR> VK_TRANSFORM_FLAG_BITS{
-    vk::SurfaceTransformFlagBitsKHR::eIdentity,
-    vk::SurfaceTransformFlagBitsKHR::eRotate90,
-    vk::SurfaceTransformFlagBitsKHR::eRotate180,
-    vk::SurfaceTransformFlagBitsKHR::eRotate270,
-    vk::SurfaceTransformFlagBitsKHR::eHorizontalMirror,
-    vk::SurfaceTransformFlagBitsKHR::eHorizontalMirrorRotate90,
-    vk::SurfaceTransformFlagBitsKHR::eHorizontalMirrorRotate180,
-    vk::SurfaceTransformFlagBitsKHR::eHorizontalMirrorRotate270,
-    vk::SurfaceTransformFlagBitsKHR::eInherit,
-};
-
-bool Swapchain::create(vk::SurfaceKHR surface,
+bool Swapchain::initialize(vk::SurfaceKHR surface,
     vk::Instance instance,
     vk::PhysicalDevice physicalDevice,
     vk::Device device) {
@@ -45,7 +33,26 @@ bool Swapchain::create(vk::SurfaceKHR surface,
         return false;
     }
 
+    vk::SwapchainCreateInfoKHR swapchainCreateInfo{
+        .surface = surface,
+        .minImageCount = surfaceCaps.minImageCount,
+        .imageFormat = format.value().format,
+        .imageColorSpace = format.value().colorSpace,
+        .imageExtent = surfaceCaps.currentExtent,
+        .imageArrayLayers = 1,
+        .imageUsage = vk::ImageUsageFlagBits::eColorAttachment,
+        .preTransform = transformFlags.value(),
+        .compositeAlpha = vk::CompositeAlphaFlagBitsKHR::eOpaque,
+        .presentMode = present.value(),
+    };
+
+    _swapchain = device.createSwapchainKHR(swapchainCreateInfo);
+
     return true;
+}
+
+void Swapchain::shutdown(vk::Device device) {
+    device.destroySwapchainKHR(_swapchain);
 }
 
 }  // namespace okay::rhi

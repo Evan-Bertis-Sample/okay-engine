@@ -76,6 +76,20 @@ void Surface::swapBuffers() {
     glfwSwapBuffers(_impl->window);
 }
 
+std::uint32_t Surface::width() const {
+    int width = 0;
+    int height = 0;
+    glfwGetWindowSize(_impl->window, &width, &height);
+    return width;
+}
+
+std::uint32_t Surface::height() const {
+    int width = 0;
+    int height = 0;
+    glfwGetWindowSize(_impl->window, &width, &height);
+    return height;
+}
+
 void Surface::destroy() {
     if (_impl->window) {
         glfwDestroyWindow(_impl->window);

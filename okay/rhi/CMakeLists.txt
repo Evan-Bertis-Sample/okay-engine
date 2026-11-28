@@ -19,6 +19,6 @@ target_compile_definitions(okay_rhi PUBLIC
 )
 
 target_link_libraries(okay_rhi
-    PRIVATE okay_platform okay_util
+    PRIVATE okay_platform okay_util glm
     PUBLIC Vulkan::Headers
 )

@@ -1,9 +1,8 @@
 #include "device.hpp"
 
-#include "vulkan/vulkan.hpp"
-
 #include <okay/platform/surface.hpp>
 #include <okay/rhi/texture.hpp>
+#include <okay/util/result.hpp>
 
 #include <array>
 #include <vulkan/vulkan.hpp>
@@ -57,9 +56,9 @@ Failable RenderDevice::initialize() {
 
     _vkPhysicalDevice = physicalDevices[0];
 
-    vk::SurfaceKHR surfaceKHR = _surface.createVulkanSurface(_vkInstance);
+    _vkSurface = _surface.createVulkanSurface(_vkInstance);
     vk::SurfaceCapabilitiesKHR surfaceCaps =
-        _vkPhysicalDevice.getSurfaceCapabilitiesKHR(surfaceKHR);
+        _vkPhysicalDevice.getSurfaceCapabilitiesKHR(_vkSurface);
 
     std::vector<vk::QueueFamilyProperties> qFamilyProps =
         _vkPhysicalDevice.getQueueFamilyProperties();
@@ -67,7 +66,7 @@ Failable RenderDevice::initialize() {
     uint32_t queueFamilyIndex = 0;
     for (std::uint32_t i = 0; i < qFamilyProps.size(); ++i) {
         if ((qFamilyProps[i].queueFlags & vk::QueueFlagBits::eGraphics) &&
-            _vkPhysicalDevice.getSurfaceSupportKHR(i, surfaceKHR)) {
+            _vkPhysicalDevice.getSurfaceSupportKHR(i, _vkSurface)) {
             queueFamilyIndex = i;
             hasGraphicsQueue = true;
             break;
@@ -97,24 +96,27 @@ Failable RenderDevice::initialize() {
     _vkGraphicsQueue = _vkDevice.getQueue(queueFamilyIndex, 0);
 
     // Swapchain initialization
+    bool swapchainCreated =
+        _swapchain.initialize(_vkSurface, _vkInstance, _vkPhysicalDevice, _vkDevice);
+    if (!swapchainCreated) {
+        return Failable::errorResult("Failed to create swapchain!");
+    }
 
-    vk::SwapchainCreateInfoKHR swapchainCreateInfo{
-        .surface = surfaceKHR,
-        .minImageCount = surfaceCaps.minImageCount,
-        .imageFormat = vk::Format::eR8G8B8A8Srgb,
-        .imageColorSpace = vk::ColorSpaceKHR::eSrgbNonlinear,
-        .imageExtent = surfaceCaps.currentExtent,
-        .imageArrayLayers = 1,
-        .imageUsage = vk::ImageUsageFlagBits::eColorAttachment,
-        .preTransform = vk::SurfaceTransformFlagBitsKHR::eIdentity,
-        .compositeAlpha = vk::CompositeAlphaFlagBitsKHR::eOpaque,
-        .presentMode = vk::PresentModeKHR::eFifo,
-    };
+    // setup depth buffer
 
-    _swapchain = _vkDevice.createSwapchainKHR(swapchainCreateInfo);
+    TextureHandle depthHandle = createTexture({.format = getDepthAttachmentFormat(),
+        .type = TextureType::TYPE_2D,
+        // TODO : remove coupling of render resolution to surface resolution
+        .width = _surface.width(),
+        .height = _surface.height(),
+        .usage = TextureUsage::DEPTH_STENCIL});
 
     _init = true;
     return Failable::ok();
+}
+
+TextureFormat RenderDevice::getDepthAttachmentFormat() const {
+    return TextureFormat::D32_SFLOAT_S8_UINT;
 }
 
 void RenderDevice::shutdown() {
@@ -123,13 +125,27 @@ void RenderDevice::shutdown() {
 
     _vkDevice.waitIdle();
 
-    _vkDevice.destroySwapchainKHR(_swapchain);
+    _swapchain.shutdown(_vkDevice);
     _vkDevice.destroy();
 
     _vkInstance.destroySurfaceKHR(_vkSurface);
     _vkInstance.destroy();
 
     _surface.destroy();
+}
+
+TextureHandle createTexture(const TextureDescription& desc) {
+    if (desc.width == 0 || desc.height == 0 || desc.height == 0) {
+        return TextureHandle::invalidHandle();
+    }
+
+    vk::ImageCreateInfo imageCreateInfo{.imageType = static_cast<vk::ImageType>(desc.type),
+        .format = static_cast<vk::Format>(desc.format),
+        .extent = {.width = desc.width, .height = desc.height, .depth = desc.depth},
+        .samples = vk::SampleCountFlagBits::e1,
+        .tiling = vk::ImageTiling::eOptimal,
+        .usage = vk::ImageUsageFlagBits::eDepthStencilAttachment,
+        .initialLayout = vk::ImageLayout::eUndefined};
 }
 
 }  // namespace okay::rhi

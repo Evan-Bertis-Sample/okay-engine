@@ -34,13 +34,19 @@ class Swapchain {
    public:
     Swapchain(SwapchainConfig config) : _config(config) {}
 
-    bool create(vk::SurfaceKHR surface,
+    bool initialize(vk::SurfaceKHR surface,
         vk::Instance instance,
         vk::PhysicalDevice physicalDevice,
         vk::Device device);
+    void shutdown(vk::Device device);
+
+    vk::SwapchainKHR getVk() {
+        return _swapchain;
+    }
 
    private:
     SwapchainConfig _config;
+    vk::SwapchainKHR _swapchain;
 };
 
 }  // namespace okay::rhi

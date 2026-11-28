@@ -35,6 +35,9 @@ class Surface {
     void destroy();
     void* getWindow();
 
+    std::uint32_t width() const;
+    std::uint32_t height() const;
+
    private:
     struct SurfaceImpl;                  // defined in the backend .cpp
     std::unique_ptr<SurfaceImpl> _impl;  // opaque to callers
