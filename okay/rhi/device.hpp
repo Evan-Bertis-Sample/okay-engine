@@ -8,6 +8,7 @@
 #include <okay/platform/surface.hpp>
 #include <okay/rhi/swapchain.hpp>
 #include <okay/rhi/texture.hpp>
+#include <okay/rhi/vma.hpp>
 #include <okay/util/logger.hpp>
 #include <okay/util/object_pool.hpp>
 #include <okay/util/result.hpp>
@@ -47,6 +48,7 @@ class RenderDevice {
     vk::Device _vkDevice;
     vk::Queue _vkGraphicsQueue;
     vk::SurfaceKHR _vkSurface;
+    VmaAllocator _vmaAllocator;
 
     Swapchain _swapchain;
     Surface _surface;

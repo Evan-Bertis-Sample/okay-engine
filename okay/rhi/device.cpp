@@ -1,11 +1,15 @@
 #include "device.hpp"
 
+#include "Include/vulkan/vulkan_hpp_macros.hpp"
+#include "vulkan/vulkan.hpp"
+
 #include <okay/platform/surface.hpp>
 #include <okay/rhi/texture.hpp>
+#include <okay/rhi/vma.hpp>
 #include <okay/util/result.hpp>
 
+#include "Include/vulkan/vulkan_core.h"
 #include <array>
-#include <vma/vk_mem_alloc.h>
 #include <vulkan/vulkan.hpp>
 
 VULKAN_HPP_DEFAULT_DISPATCH_LOADER_DYNAMIC_STORAGE
@@ -96,7 +100,29 @@ Failable RenderDevice::initialize() {
 
     _vkGraphicsQueue = _vkDevice.getQueue(queueFamilyIndex, 0);
 
+    // VMA Setup
+    const auto& dispatcher = VULKAN_HPP_DEFAULT_DISPATCHER;
+    VmaVulkanFunctions vkFunctions{
+        .vkGetInstanceProcAddr = dispatcher.vkGetInstanceProcAddr,
+        .vkGetDeviceProcAddr = dispatcher.vkGetDeviceProcAddr,
+        .vkCreateImage = dispatcher.vkCreateImage,
+    };
+
+    VmaAllocatorCreateInfo allocatorCI{
+        .flags = VMA_ALLOCATOR_CREATE_BUFFER_DEVICE_ADDRESS_BIT,
+        .physicalDevice = *reinterpret_cast<VkPhysicalDevice*>(&_vkPhysicalDevice),
+        .device = *reinterpret_cast<VkDevice*>(&_vkDevice),
+        .pVulkanFunctions = &vkFunctions,
+        .instance = *reinterpret_cast<VkInstance*>(&_vkInstance),
+    };
+
+    VkResult vmaResult = vmaCreateAllocator(&allocatorCI, &_vmaAllocator);
+    if (vmaResult != VK_SUCCESS) {
+        return Failable::errorResult("Failed to initialize VMA!");
+    }
+
     // Swapchain initialization
+
     bool swapchainCreated =
         _swapchain.initialize(_vkSurface, _vkInstance, _vkPhysicalDevice, _vkDevice);
     if (!swapchainCreated) {
@@ -113,6 +139,7 @@ Failable RenderDevice::initialize() {
         .usage = TextureUsage::DEPTH_STENCIL});
 
     _init = true;
+
     return Failable::ok();
 }
 
