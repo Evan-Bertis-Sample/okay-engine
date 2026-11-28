@@ -5,6 +5,7 @@
 #include <okay/util/result.hpp>
 
 #include <array>
+#include <vma/vk_mem_alloc.h>
 #include <vulkan/vulkan.hpp>
 
 VULKAN_HPP_DEFAULT_DISPATCH_LOADER_DYNAMIC_STORAGE
@@ -139,13 +140,15 @@ TextureHandle createTexture(const TextureDescription& desc) {
         return TextureHandle::invalidHandle();
     }
 
-    vk::ImageCreateInfo imageCreateInfo{.imageType = static_cast<vk::ImageType>(desc.type),
+    vk::ImageCreateInfo imageCreateInfo{
+        .imageType = static_cast<vk::ImageType>(desc.type),
         .format = static_cast<vk::Format>(desc.format),
         .extent = {.width = desc.width, .height = desc.height, .depth = desc.depth},
         .samples = vk::SampleCountFlagBits::e1,
         .tiling = vk::ImageTiling::eOptimal,
         .usage = vk::ImageUsageFlagBits::eDepthStencilAttachment,
-        .initialLayout = vk::ImageLayout::eUndefined};
+        .initialLayout = vk::ImageLayout::eUndefined,
+    };
 }
 
 }  // namespace okay::rhi

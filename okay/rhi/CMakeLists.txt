@@ -11,6 +11,7 @@ target_sources(okay_rhi PRIVATE
 target_include_directories(okay_rhi
   PUBLIC ${OKAY_PARENT_DIR}
   PUBLIC ${OKAY_PARENT_DIR}/include
+  PRIVATE ${VULKAN_SDK_HEADERS}
 )
 
 

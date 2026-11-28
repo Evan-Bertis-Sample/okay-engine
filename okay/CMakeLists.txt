@@ -190,6 +190,16 @@ target_link_libraries(imgui
 list(APPEND OKAY_ENGINE_LIBRARIES imgui)
 
 # VULKAN
+if (NOT IS_DIRECTORY $ENV{VULKAN_SDK})
+    message(WARNING "Vulkan SDK not detected, if installed please set VULKAN_SDK env var or manually provide libraries")
+else()
+    message(STATUS "Found Vulkan SDK in $ENV{VULKAN_SDK}")
+endif()
+
+if(DEFINED ENV{VULKAN_SDK})
+    list(APPEND CMAKE_PREFIX_PATH "$ENV{VULKAN_SDK}")
+endif()
+
 find_package(Vulkan REQUIRED)
 
 set(VULKAN_COMPILE_FLAGS
@@ -199,6 +209,8 @@ set(VULKAN_COMPILE_FLAGS
     VMA_IMPLEMENTATION
 )
 
+# for VMA
+set(VULKAN_SDK_HEADERS $ENV{VULKAN_SDK})
 
 #
 # LINKING & INCLUDES
