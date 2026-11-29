@@ -36,9 +36,7 @@ class RenderDevice {
     Failable initialize();
     void shutdown();
 
-    TextureHandle createTexture(const TextureDescription& desc) {
-        return TextureHandle::invalidHandle();
-    }  // TODO
+    TextureHandle createTexture(const TextureDescription& desc);
 
     TextureFormat getDepthAttachmentFormat() const;
 

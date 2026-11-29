@@ -162,20 +162,19 @@ void RenderDevice::shutdown() {
     _surface.destroy();
 }
 
-TextureHandle createTexture(const TextureDescription& desc) {
+TextureHandle RenderDevice::createTexture(const TextureDescription& desc) {
     if (desc.width == 0 || desc.height == 0 || desc.height == 0) {
         return TextureHandle::invalidHandle();
     }
 
-    vk::ImageCreateInfo imageCreateInfo{
-        .imageType = static_cast<vk::ImageType>(desc.type),
-        .format = static_cast<vk::Format>(desc.format),
-        .extent = {.width = desc.width, .height = desc.height, .depth = desc.depth},
-        .samples = vk::SampleCountFlagBits::e1,
-        .tiling = vk::ImageTiling::eOptimal,
-        .usage = vk::ImageUsageFlagBits::eDepthStencilAttachment,
-        .initialLayout = vk::ImageLayout::eUndefined,
-    };
+    try {
+        Texture texture(_vkDevice, _vmaAllocator, desc);
+        return _texturePool.emplace(texture);
+    } catch (const std::runtime_error& e) {
+        return TextureHandle::invalidHandle();
+    }
+
+    return TextureHandle::invalidHandle();
 }
 
 }  // namespace okay::rhi
