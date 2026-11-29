@@ -40,12 +40,17 @@ Buffer::Buffer(vk::Device device, VmaAllocator allocator, BufferDescription desc
 }
 
 bool Buffer::setData(std::span<uint8_t> data, std::uint32_t offset) {
-    if (data.size() > _allocationInfo.size - offset) {
+    return setData(data.data(), data.size(), offset);
+}
+
+bool Buffer::setData(std::uint8_t *data, std::uint32_t size, std::uint32_t offset) {
+    if (size > _allocationInfo.size - offset) {
         // fail -- not enough rooom
         return false;
     }
-    std::memcpy((std::uint8_t*)_allocationInfo.pMappedData + offset, data.data(), data.size());
+    std::memcpy((std::uint8_t*)_allocationInfo.pMappedData + offset, data, size);
     return true;
 }
+
 
 }  // namespace okay::rhi

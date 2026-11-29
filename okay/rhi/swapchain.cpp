@@ -1,10 +1,11 @@
 #include "swapchain.hpp"
 
 #include <vulkan/vulkan.hpp>
+#include <vulkan/vk_enum_string_helper.h>
 
 namespace okay::rhi {
 
-bool Swapchain::initialize(vk::SurfaceKHR surface,
+Failable Swapchain::initialize(vk::SurfaceKHR surface,
     vk::Instance instance,
     vk::PhysicalDevice physicalDevice,
     vk::Device device) {
@@ -14,23 +15,26 @@ bool Swapchain::initialize(vk::SurfaceKHR surface,
     std::vector<vk::PresentModeKHR> supportedPresentModes =
         physicalDevice.getSurfacePresentModesKHR(surface);
 
+    for (auto fmt : supportedFormats) {
+        std::cout << string_VkFormat((VkFormat)fmt.format) << " : " << string_VkColorSpaceKHR((VkColorSpaceKHR)fmt.colorSpace) << "\n";
+    }
+
     Option<vk::SurfaceFormatKHR> format = _config.imageFormat.select(supportedFormats);
     if (format.isNone()) {
-        // log
-        return false;
+        return Failable::errorResult("Unable to select a supported format!");
     }
 
     Option<vk::PresentModeKHR> present = _config.presentMode.select(supportedPresentModes);
     if (present.isNone()) {
         // log
-        return false;
+        return Failable::errorResult("Unable to select a supported present mode!");
     }
 
     Option<vk::SurfaceTransformFlagBitsKHR> transformFlags =
         _config.preTransform.selectFromVkFlags(surfaceCaps.supportedTransforms);
     if (transformFlags.isNone()) {
         // log
-        return false;
+        return Failable::errorResult("Unable to select a supported preTransform!");
     }
 
     vk::SwapchainCreateInfoKHR swapchainCreateInfo{
@@ -48,7 +52,7 @@ bool Swapchain::initialize(vk::SurfaceKHR surface,
 
     _swapchain = device.createSwapchainKHR(swapchainCreateInfo);
 
-    return true;
+    return Failable::ok();
 }
 
 void Swapchain::shutdown(vk::Device device) {

@@ -22,7 +22,6 @@ class TestRenderer : public System<SystemScope::ENGINE> {
    public:
     TestRenderer(TestRendererSettings settings)
         : _settings(settings),
-          _surface(settings.surfaceConfig),
           _device(rhi::RenderDeviceConfig{
               .applicationName = settings.surfaceConfig.title,
           }) {}
@@ -32,7 +31,6 @@ class TestRenderer : public System<SystemScope::ENGINE> {
 
    private:
     TestRendererSettings _settings;
-    Surface _surface;
     rhi::RenderDevice _device;
 
     struct RenderResources {

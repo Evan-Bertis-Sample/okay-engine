@@ -122,10 +122,10 @@ Failable RenderDevice::initialize() {
 
     // Swapchain initialization
 
-    bool swapchainCreated =
+    Failable swapchainCreated =
         _swapchain.initialize(_vkSurface, _vkInstance, _vkPhysicalDevice, _vkDevice);
     if (!swapchainCreated) {
-        return Failable::errorResult("Failed to create swapchain!");
+        return Failable::errorResult("Failed to create swapchain!", swapchainCreated);
     }
 
     _init = true;
