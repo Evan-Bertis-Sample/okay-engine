@@ -124,9 +124,23 @@ class EntityComponentStore {
     template <typename T>
     Option<std::size_t> getComponentID() const;
 
+    struct EntityMeta;
+    using EntityMetaHandle = ObjectPool<EntityMeta>::ObjectPoolHandle;
+
+    struct EntityMeta {
+        std::bitset<MAX_COMPONENTS> componentMask;
+        std::uint32_t id{0};
+        EntityMetaHandle parent{EntityMetaHandle::invalidHandle()};
+        EntityMetaHandle firstChild{EntityMetaHandle::invalidHandle()};
+        EntityMetaHandle previousSibling{EntityMetaHandle::invalidHandle()};
+        EntityMetaHandle nextSibling{EntityMetaHandle::invalidHandle()};
+    };
+
+    EntityMeta& getEntityMeta(const ECSEntity& entity);
+    const EntityMeta& getEntityMeta(const ECSEntity& entity) const;
+
    protected:
     static constexpr int POOL_GROWTH_FACTOR = 2;
-
     struct ComponentInfo {
         std::size_t hash{0};
 
@@ -146,23 +160,12 @@ class EntityComponentStore {
         }
     };
 
-    struct EntityMeta {
-        std::bitset<MAX_COMPONENTS> componentMask;
-        std::uint32_t id{0};
-        ObjectPoolHandle parent{ObjectPoolHandle::invalidHandle()};
-        ObjectPoolHandle firstChild{ObjectPoolHandle::invalidHandle()};
-        ObjectPoolHandle previousSibling{ObjectPoolHandle::invalidHandle()};
-        ObjectPoolHandle nextSibling{ObjectPoolHandle::invalidHandle()};
-    };
-
     template <typename T>
     ComponentPool<T>& getPool();
 
     template <typename T>
     const ComponentPool<T>& getPool() const;
 
-    EntityMeta& getEntityMeta(const ECSEntity& entity);
-    const EntityMeta& getEntityMeta(const ECSEntity& entity) const;
     virtual void onComponentChange(ECSEntity& entity, EntityMeta& oldMeta) {}
     virtual void onEntityAdded(ECSEntity& entity) {}
     virtual void onEntityRemoved(ECSEntity& entity) {}
@@ -198,7 +201,7 @@ struct ECSEntity {
         return ECSEntity();
     }
     static bool isValid(const ECSEntity& entity) {
-        return entity._ecs != nullptr && entity._handle != ObjectPoolHandle::invalidHandle();
+        return entity._ecs != nullptr && entity._handle.isValid();
     }
 
     ECSEntity() = default;
@@ -265,9 +268,10 @@ struct ECSEntity {
     }
 
    private:
-    ECSEntity(EntityComponentStore* ecs, ObjectPoolHandle handle) : _handle(handle), _ecs(ecs) {}
+    ECSEntity(EntityComponentStore* ecs, EntityComponentStore::EntityMetaHandle handle)
+        : _handle(handle), _ecs(ecs) {}
 
-    ObjectPoolHandle _handle;
+    EntityComponentStore::EntityMetaHandle _handle;
     EntityComponentStore* _ecs{nullptr};
 
     friend class EntityComponentStore;

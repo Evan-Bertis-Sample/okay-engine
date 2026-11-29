@@ -8,7 +8,7 @@ ECSEntity EntityComponentStore::createEntity() {
     EntityMeta meta{};
     meta.id = _nextEntityID++;
 
-    ObjectPoolHandle handle = _entityMetas.emplace(meta);
+    EntityMetaHandle handle = _entityMetas.emplace(meta);
 
     const std::size_t desiredCapacity =
         _reservedEntityCount * static_cast<std::size_t>(POOL_GROWTH_FACTOR);
@@ -55,8 +55,8 @@ void EntityComponentStore::destroyEntity(ECSEntity& entity) {
 
     // delete from the bottom of the hierarchy up to avoid invalidating parent/child relationships
     // before they're processed
-    ObjectPoolHandle childHandle = meta.firstChild;
-    while (childHandle != ObjectPoolHandle::invalidHandle()) {
+    EntityMetaHandle childHandle = meta.firstChild;
+    while (childHandle != EntityMetaHandle::invalidHandle()) {
         EntityMeta& childMeta = _entityMetas.get(childHandle);
         ECSEntity child{this, childHandle};
         destroyEntity(child);
@@ -70,7 +70,7 @@ void EntityComponentStore::destroyEntity(ECSEntity& entity) {
     }
     _entityMetas.destroy(entity._handle);
     entity._ecs = nullptr;
-    entity._handle = ObjectPoolHandle::invalidHandle();
+    entity._handle = EntityMetaHandle::invalidHandle();
 }
 
 void EntityComponentStore::addChild(const ECSEntity& parent, const ECSEntity& child) {
@@ -83,10 +83,10 @@ void EntityComponentStore::addChild(const ECSEntity& parent, const ECSEntity& ch
 
     childMeta.parent = parent._handle;
 
-    ObjectPoolHandle& siblingHead = parentMeta.firstChild;
-    while (siblingHead != ObjectPoolHandle::invalidHandle()) {
+    EntityMetaHandle& siblingHead = parentMeta.firstChild;
+    while (siblingHead != EntityMetaHandle::invalidHandle()) {
         EntityMeta& siblingMeta = _entityMetas.get(siblingHead);
-        if (siblingMeta.nextSibling == ObjectPoolHandle::invalidHandle()) {
+        if (siblingMeta.nextSibling == EntityMetaHandle::invalidHandle()) {
             siblingMeta.nextSibling = child._handle;
             childMeta.previousSibling = siblingHead;
             return;
@@ -112,12 +112,12 @@ void EntityComponentStore::removeChild(const ECSEntity& parent, const ECSEntity&
     EntityMeta& parentMeta = getEntityMeta(parent);
     EntityMeta& childMeta = getEntityMeta(child);
 
-    ObjectPoolHandle& siblingHead = parentMeta.firstChild;
-    while (siblingHead != ObjectPoolHandle::invalidHandle()) {
+    EntityMetaHandle& siblingHead = parentMeta.firstChild;
+    while (siblingHead != EntityMetaHandle::invalidHandle()) {
         EntityMeta& siblingMeta = _entityMetas.get(siblingHead);
         if (siblingMeta.nextSibling == child._handle) {
             siblingMeta.nextSibling = childMeta.nextSibling;
-            childMeta.previousSibling = ObjectPoolHandle::invalidHandle();
+            childMeta.previousSibling = EntityMetaHandle::invalidHandle();
             return;
         }
         siblingHead = siblingMeta.nextSibling;
@@ -130,7 +130,7 @@ ECSEntity EntityComponentStore::getParent(const ECSEntity& entity) {
         return ECSEntity::invalid();
     }
     const EntityMeta& meta = getEntityMeta(entity);
-    if (meta.parent == ObjectPoolHandle::invalidHandle()) {
+    if (meta.parent == EntityMetaHandle::invalidHandle()) {
         return ECSEntity::invalid();
     }
     const EntityMeta& parentMeta = _entityMetas.get(meta.parent);

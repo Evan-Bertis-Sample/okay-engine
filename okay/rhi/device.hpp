@@ -23,8 +23,8 @@ struct RenderDeviceConfig {
     SurfaceConfig surfaceConfig;
 };
 
-using TextureHandle = ObjectPoolHandle;
-using BufferHandle = ObjectPoolHandle;
+using TextureHandle = ObjectPool<Texture>::ObjectPoolHandle;
+using BufferHandle = ObjectPool<Buffer>::ObjectPoolHandle;
 
 class RenderDevice {
    public:

@@ -7,52 +7,17 @@
 
 #include <okay/core/engine/engine.hpp>
 #include <okay/util/logger.hpp>
+#include <okay/util/option.hpp>
 
 #include <cstdint>
+#include <functional>
 #include <iterator>
+#include <stdexcept>
 #include <type_traits>
 #include <utility>
 #include <vector>
 
 namespace okay {
-
-struct ObjectPoolHandle {
-    std::uint32_t index{invalidIndex()};
-    std::uint32_t generation{0};
-
-    ObjectPoolHandle() = default;
-    ObjectPoolHandle(std::uint32_t index) : index(index) {}
-    ObjectPoolHandle(std::uint32_t index, std::uint32_t generation)
-        : index(index), generation(generation) {}
-
-    friend bool operator==(ObjectPoolHandle a, ObjectPoolHandle b) {
-        return a.index == b.index && a.generation == b.generation;
-    }
-    friend bool operator!=(ObjectPoolHandle a, ObjectPoolHandle b) {
-        return !(a == b);
-    }
-
-    static constexpr std::uint32_t invalidIndex() {
-        return 0xFFFFFFFFu;
-    }
-    static ObjectPoolHandle invalidHandle() {
-        return ObjectPoolHandle(invalidIndex());
-    }
-
-    // operator overloads for std::map
-    bool operator<(const ObjectPoolHandle& other) const {
-        return index < other.index;
-    }
-    bool operator>(const ObjectPoolHandle& other) const {
-        return index > other.index;
-    }
-    bool operator<=(const ObjectPoolHandle& other) const {
-        return index <= other.index;
-    }
-    bool operator>=(const ObjectPoolHandle& other) const {
-        return index >= other.index;
-    }
-};
 
 template <typename T>
 class ObjectPool final {
@@ -78,35 +43,30 @@ class ObjectPool final {
         reference operator*() const {
             return _pool->_slots[_index].ref();
         }
-
         pointer operator->() const {
             return &_pool->_slots[_index].ref();
         }
-
         IteratorBase& operator++() {
             ++_index;
             skipDead();
             return *this;
         }
-
         IteratorBase operator++(int) {
             IteratorBase temp = *this;
             ++(*this);
             return temp;
         }
-
         bool operator==(const IteratorBase& other) const {
             return _pool == other._pool && _index == other._index;
         }
-
         bool operator!=(const IteratorBase& other) const {
             return !(*this == other);
         }
 
        private:
         void skipDead() {
-            while (
-                _pool != nullptr && _index < _pool->_slots.size() && !_pool->_slots[_index].alive) {
+            while (_pool != nullptr && _index < _pool->_slots.size() &&
+                   !_pool->_slots[_index].alive()) {
                 ++_index;
             }
         }
@@ -117,6 +77,72 @@ class ObjectPool final {
 
     using Iterator = IteratorBase<false>;
     using ConstIterator = IteratorBase<true>;
+
+    struct ObjectPoolHandle {
+        std::uint32_t index{invalidIndex()};
+        std::uint32_t generation{0};
+        ObjectPool<T>* owner{nullptr};
+
+        static constexpr std::uint32_t invalidIndex() {
+            return 0xFFFFFFFFu;
+        }
+        static ObjectPoolHandle invalidHandle() {
+            return {};
+        }
+
+        bool operator==(const ObjectPoolHandle& other) const {
+            return index == other.index && generation == other.generation && owner == other.owner;
+        }
+
+        bool operator!=(const ObjectPoolHandle& other) const {
+            return !(*this == other);
+        }
+
+        // operator overloads for std::map
+        bool operator<(const ObjectPoolHandle& other) const {
+            if (owner != other.owner)
+                return std::less<ObjectPool<T>*>{}(owner, other.owner);
+            if (index != other.index)
+                return index < other.index;
+            return generation < other.generation;
+        }
+        bool operator>(const ObjectPoolHandle& other) const {
+            return other < *this;
+        }
+        bool operator<=(const ObjectPoolHandle& other) const {
+            return !(other < *this);
+        }
+        bool operator>=(const ObjectPoolHandle& other) const {
+            return !(*this < other);
+        }
+
+        bool isValid() const {
+            return owner != nullptr && owner->valid(*this);
+        }
+
+        const T* get() const {
+            if (!isValid())
+                throw std::runtime_error("Dereferenced an invalid object handle!");
+            return &std::as_const(*owner).get(*this);
+        }
+        T* get() {
+            if (!isValid())
+                throw std::runtime_error("Dereferenced an invalid object handle!");
+            return &owner->get(*this);
+        }
+        const T& operator*() const {
+            return *get();
+        }
+        T& operator*() {
+            return *get();
+        }
+        const T* operator->() const {
+            return get();
+        }
+        T* operator->() {
+            return get();
+        }
+    };
 
     static constexpr std::uint32_t invalidIndex() {
         return ObjectPoolHandle::invalidIndex();
@@ -133,36 +159,29 @@ class ObjectPool final {
     ObjectPool(const ObjectPool&) = delete;
     ObjectPool& operator=(const ObjectPool&) = delete;
 
-    ObjectPool(ObjectPool&& other) noexcept {
-        *this = std::move(other);
-    }
-    ObjectPool& operator=(ObjectPool&& other) noexcept {
-        if (this == &other)
-            return *this;
-
-        clear();
-
-        _slots = std::move(other._slots);
-        _freeHead = other._freeHead;
-        _aliveCount = other._aliveCount;
-
-        other._freeHead = invalidIndex();
-        other._aliveCount = 0;
-
-        return *this;
-    }
+    ObjectPool(ObjectPool&&) = delete;
+    ObjectPool& operator=(ObjectPool&&) = delete;
 
     template <typename... Args>
     ObjectPoolHandle emplace(Args&&... args) {
+        static_assert(
+            std::is_nothrow_move_constructible_v<Slot> || std::is_copy_constructible_v<Slot>,
+            "ObjectPool requires safely relocatable slots");
+
         const std::uint32_t idx = allocateSlot();
         Slot& s = _slots[idx];
 
-        ::new (s.ptr()) T(std::forward<Args>(args)...);
+        try {
+            s.object.emplace(std::forward<Args>(args)...);
+        } catch (...) {
+            s.freeNext = _freeHead;
+            _freeHead = idx;
+            throw;
+        }
 
-        s.alive = true;
         ++_aliveCount;
 
-        return ObjectPoolHandle{idx, s.generation};
+        return ObjectPoolHandle{idx, s.generation, this};
     }
 
     void destroy(ObjectPoolHandle h) {
@@ -170,22 +189,12 @@ class ObjectPool final {
             return;
 
         Slot& s = _slots[h.index];
-        if (!s.alive) {
-            Engine.logger.error("invalid handle");
-            return;
-        }
 
-        s.ref().~T();
-        s.alive = false;
+        s.object.reset();
 
-        s.generation += 1;
+        ++s.generation;
         s.freeNext = _freeHead;
         _freeHead = h.index;
-
-        if (_aliveCount <= 0) {
-            Engine.logger.error("aliveCount <= 0");
-            return;
-        }
 
         --_aliveCount;
     }
@@ -194,10 +203,9 @@ class ObjectPool final {
         // destroy all live objects
         for (std::uint32_t i = 0; i < _slots.size(); ++i) {
             Slot& s = _slots[i];
-            if (!s.alive)
+            if (!s.alive())
                 continue;
-            s.ref().~T();
-            s.alive = false;
+            s.object = Option<T>::none();
             s.generation += 1;
         }
 
@@ -212,12 +220,12 @@ class ObjectPool final {
     }
 
     bool valid(ObjectPoolHandle h) const {
-        if (h.index == invalidIndex())
+        if (h.owner != this || h.index == invalidIndex())
             return false;
         if (h.index >= _slots.size())
             return false;
         const Slot& s = _slots[h.index];
-        return s.alive && s.generation == h.generation;
+        return s.alive() && s.generation == h.generation;
     }
 
     std::size_t size() const {
@@ -230,7 +238,7 @@ class ObjectPool final {
     T& get(ObjectPoolHandle h) {
         if (!valid(h)) {
             Engine.logger.error("invalid handle");
-            return _slots[0].ref();
+            throw std::out_of_range("Invalid object pool access");
         }
 
         return _slots[h.index].ref();
@@ -239,7 +247,7 @@ class ObjectPool final {
     const T& get(ObjectPoolHandle h) const {
         if (!valid(h)) {
             Engine.logger.error("invalid handle");
-            return _slots[0].ref();
+            throw std::out_of_range("Invalid object pool access");
         }
 
         return _slots[h.index].ref();
@@ -266,18 +274,18 @@ class ObjectPool final {
     bool aliveAt(std::uint32_t index) const {
         if (index >= _slots.size())
             return false;
-        return _slots[index].alive;
+        return _slots[index].alive();
     }
 
     T& atIndex(std::uint32_t index) {
         if (index >= _slots.size()) {
             Engine.logger.error("invalid index");
-            return _slots[0].ref();
+            throw std::out_of_range("Invalid object pool access");
         }
 
         if (!aliveAt(index)) {
             Engine.logger.error("invalid index");
-            return _slots[0].ref();
+            throw std::out_of_range("Invalid object pool access");
         }
 
         return _slots[index].ref();
@@ -286,12 +294,12 @@ class ObjectPool final {
     const T& atIndex(std::uint32_t index) const {
         if (index >= _slots.size()) {
             Engine.logger.error("invalid index");
-            return _slots[0].ref();
+            throw std::out_of_range("Invalid object pool access");
         }
 
         if (!aliveAt(index)) {
             Engine.logger.error("invalid index");
-            return _slots[0].ref();
+            throw std::out_of_range("Invalid object pool access");
         }
 
         return _slots[index].ref();
@@ -305,6 +313,15 @@ class ObjectPool final {
 
         return _slots[index].generation;
     }
+
+    ObjectPoolHandle handleAt(std::uint32_t index) {
+        if (!aliveAt(index)) {
+            Engine.logger.error("invalid index");
+            return ObjectPoolHandle::invalidHandle();
+        }
+
+        return ObjectPoolHandle{index, _slots[index].generation, this};
+    };
 
     Iterator begin() {
         return Iterator(this, 0);
@@ -325,24 +342,20 @@ class ObjectPool final {
    private:
     struct Slot {
         std::uint32_t generation{1};
-        bool alive{false};
         std::uint32_t freeNext{invalidIndex()};
 
-        using Storage = std::aligned_storage_t<sizeof(T), alignof(T)>;
-        Storage storage;
+        Option<T> object;
 
-        T* ptr() {
-            return reinterpret_cast<T*>(&storage);
-        }
-        const T* ptr() const {
-            return reinterpret_cast<const T*>(&storage);
+        bool alive() const {
+            return object.isSome();
         }
 
         T& ref() {
-            return *ptr();
+            return object.value();
         }
+
         const T& ref() const {
-            return *ptr();
+            return object.value();
         }
     };
 
@@ -356,7 +369,7 @@ class ObjectPool final {
             Slot& s = _slots[idx];
             _freeHead = s.freeNext;
             s.freeNext = invalidIndex();
-            // s.alive remains false until emplace constructs
+            // The option remains empty until emplace constructs
             return idx;
         }
 

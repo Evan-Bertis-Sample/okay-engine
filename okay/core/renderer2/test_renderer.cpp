@@ -1,5 +1,6 @@
 #include "test_renderer.hpp"
 
+#include <okay/core/asset/asset_util.hpp>
 #include <okay/core/engine/engine.hpp>
 #include <okay/rhi/buffer.hpp>
 #include <okay/rhi/texture.hpp>
@@ -24,8 +25,11 @@ void TestRenderer::initialize() {
         .usage = rhi::TextureUsage::DEPTH_STENCIL,
     });
 
+    MeshData data = okay::load::engineMeshData("models/teapot.obj");
+
     _resources.vertexBuffer = _device.createBuffer({
-        .size = 100,
+        .size =
+            data.vertices.size() * sizeof(MeshVertex) + data.indices.size() * sizeof(std::uint16_t),
         .usage = rhi::BufferUsage::VERTEX | rhi::BufferUsage::TRANSFER_DEST,
         .memoryAccess = rhi::BufferMemoryAccess::GPU_ONLY,
     });
