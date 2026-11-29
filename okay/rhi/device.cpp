@@ -1,15 +1,14 @@
 #include "device.hpp"
 
-#include "Include/vulkan/vulkan_hpp_macros.hpp"
 #include "vulkan/vulkan.hpp"
 
 #include <okay/platform/surface.hpp>
+#include <okay/rhi/buffer.hpp>
+#include <okay/rhi/swapchain.hpp>
 #include <okay/rhi/texture.hpp>
 #include <okay/rhi/vma.hpp>
 #include <okay/util/result.hpp>
 
-#include "Include/vulkan/vulkan_core.h"
-#include <array>
 #include <vulkan/vulkan.hpp>
 
 VULKAN_HPP_DEFAULT_DISPATCH_LOADER_DYNAMIC_STORAGE
@@ -129,15 +128,6 @@ Failable RenderDevice::initialize() {
         return Failable::errorResult("Failed to create swapchain!");
     }
 
-    // setup depth buffer
-
-    TextureHandle depthHandle = createTexture({.format = getDepthAttachmentFormat(),
-        .type = TextureType::TYPE_2D,
-        // TODO : remove coupling of render resolution to surface resolution
-        .width = _surface.width(),
-        .height = _surface.height(),
-        .usage = TextureUsage::DEPTH_STENCIL});
-
     _init = true;
 
     return Failable::ok();
@@ -175,6 +165,21 @@ TextureHandle RenderDevice::createTexture(const TextureDescription& desc) {
     }
 
     return TextureHandle::invalidHandle();
+}
+
+BufferHandle RenderDevice::createBuffer(const BufferDescription& desc) {
+    if (desc.size == 0) {
+        return BufferHandle::invalidHandle();
+    }
+
+    try {
+        Buffer buffer(_vkDevice, _vmaAllocator, desc);
+        return _bufferPool.emplace(buffer);
+    } catch (std::runtime_error& e) {
+        return BufferHandle::invalidHandle();
+    }
+
+    return BufferHandle::invalidHandle();
 }
 
 }  // namespace okay::rhi

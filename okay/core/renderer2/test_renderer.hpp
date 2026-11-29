@@ -23,18 +23,24 @@ class TestRenderer : public System<SystemScope::ENGINE> {
     TestRenderer(TestRendererSettings settings)
         : _settings(settings),
           _surface(settings.surfaceConfig),
-          _rhi(rhi::RenderDeviceConfig{
+          _device(rhi::RenderDeviceConfig{
               .applicationName = settings.surfaceConfig.title,
           }) {}
 
-    void initialize() {
-        _rhi.initialize();
-    }
+    void initialize() override;
+    void tick() override;
 
    private:
     TestRendererSettings _settings;
     Surface _surface;
-    rhi::RenderDevice _rhi;
+    rhi::RenderDevice _device;
+
+    struct RenderResources {
+        rhi::TextureHandle depthHandle;
+        rhi::BufferHandle vertexBuffer;
+    };
+
+    RenderResources _resources;
 };
 
 }  // namespace okay

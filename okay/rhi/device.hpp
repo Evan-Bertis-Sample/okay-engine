@@ -6,6 +6,7 @@
 #pragma once
 
 #include <okay/platform/surface.hpp>
+#include <okay/rhi/buffer.hpp>
 #include <okay/rhi/swapchain.hpp>
 #include <okay/rhi/texture.hpp>
 #include <okay/rhi/vma.hpp>
@@ -23,6 +24,7 @@ struct RenderDeviceConfig {
 };
 
 using TextureHandle = ObjectPoolHandle;
+using BufferHandle = ObjectPoolHandle;
 
 class RenderDevice {
    public:
@@ -37,6 +39,7 @@ class RenderDevice {
     void shutdown();
 
     TextureHandle createTexture(const TextureDescription& desc);
+    BufferHandle createBuffer(const BufferDescription& desc);
 
     TextureFormat getDepthAttachmentFormat() const;
 
@@ -53,6 +56,7 @@ class RenderDevice {
 
     bool _init{false};
     ObjectPool<Texture> _texturePool;
+    ObjectPool<Buffer> _bufferPool;
 };
 
 }  // namespace okay::rhi

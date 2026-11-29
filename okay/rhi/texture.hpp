@@ -32,20 +32,24 @@ enum class TextureFormat : std::uint32_t {
     D24_UNORM_S8_UINT = static_cast<uint32_t>(vk::Format::eD24UnormS8Uint)
 };
 
-enum TextureType : std::uint8_t { TYPE_1D, TYPE_2D, TYPE_3D };
-
-enum class TextureUsage : std::uint32_t {
-    TRANSFER_SRC,
-    TRANSFER_DEST,
-    SAMPLED,
-    STORAGE,
-    COLOR_ATTACHMENT,
-    DEPTH_STENCIL,
-    TRANSIENT_ATTACHMENT,
-    INPUT_ATTACHMENT
+enum TextureType : std::uint8_t {
+    TYPE_1D = static_cast<std::uint8_t>(vk::ImageType::e1D),
+    TYPE_2D = static_cast<std::uint8_t>(vk::ImageType::e2D),
+    TYPE_3D = static_cast<std::uint8_t>(vk::ImageType::e3D)
 };
 
-inline TextureUsage operator|(TextureUsage lhs, TextureUsage rhs) {
+enum class TextureUsage : std::uint32_t {
+    TRANSFER_SRC = static_cast<std::uint32_t>(vk::ImageUsageFlagBits::eTransferSrc),
+    TRANSFER_DEST = static_cast<std::uint32_t>(vk::ImageUsageFlagBits::eTransferDst),
+    SAMPLED = static_cast<std::uint32_t>(vk::ImageUsageFlagBits::eSampled),
+    STORAGE = static_cast<std::uint32_t>(vk::ImageUsageFlagBits::eStorage),
+    COLOR_ATTACHMENT = static_cast<std::uint32_t>(vk::ImageUsageFlagBits::eColorAttachment),
+    DEPTH_STENCIL = static_cast<std::uint32_t>(vk::ImageUsageFlagBits::eDepthStencilAttachment),
+    TRANSIENT_ATTACHMENT = static_cast<std::uint32_t>(vk::ImageUsageFlagBits::eTransientAttachment),
+    INPUT_ATTACHMENT = static_cast<std::uint32_t>(vk::ImageUsageFlagBits::eInputAttachment)
+};
+
+constexpr TextureUsage operator|(TextureUsage lhs, TextureUsage rhs) noexcept {
     return static_cast<TextureUsage>(static_cast<std::underlying_type<TextureUsage>::type>(lhs) |
                                      static_cast<std::underlying_type<TextureUsage>::type>(rhs));
 }
@@ -76,6 +80,7 @@ class Texture {
     TextureDescription _desc;
     vk::Image _image;
     std::vector<vk::ImageView> _imageViews;
+    VmaAllocation _allocation;
 };
 
 }  // namespace okay::rhi

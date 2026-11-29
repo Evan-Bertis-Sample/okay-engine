@@ -21,14 +21,15 @@ Texture::Texture(vk::Device device, VmaAllocator allocator, TextureDescription d
     };
 
     VmaAllocationCreateInfo allocCreateInfo{
-        .flags = VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT, .usage = VMA_MEMORY_USAGE_AUTO};
+        .flags = VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT,
+        .usage = VMA_MEMORY_USAGE_AUTO,
+    };
 
-    VmaAllocation imageAllocation;
     VkResult createImageResult = vmaCreateImage(allocator,
         reinterpret_cast<VkImageCreateInfo*>(&imageCreateInfo),
         &allocCreateInfo,
         reinterpret_cast<VkImage*>(&_image),
-        &imageAllocation,
+        &_allocation,
         nullptr);
 
     if (createImageResult != VK_SUCCESS) {
