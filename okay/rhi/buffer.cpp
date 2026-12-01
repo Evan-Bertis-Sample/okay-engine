@@ -13,23 +13,25 @@ Buffer::Buffer(vk::Device device, VmaAllocator allocator, BufferDescription desc
         .sharingMode = vk::SharingMode::eExclusive,
     };
 
-    VmaAllocationCreateFlags allocFlags;
-    switch (desc.memoryAccess) {
-        case BufferMemoryAccess::GPU_ONLY:
-            allocFlags = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE;
-            break;
-        case BufferMemoryAccess::CPU_UPLOAD:
-            allocFlags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT;
-            break;
-        case BufferMemoryAccess::CPU_READBACK:
-            allocFlags = VMA_ALLOCATION_CREATE_HOST_ACCESS_RANDOM_BIT;
-            break;
-    }
-
     VmaAllocationCreateInfo allocCreateInfo{
-        .flags = allocFlags,
         .usage = VMA_MEMORY_USAGE_AUTO,
     };
+
+    switch (desc.memoryAccess) {
+        case BufferMemoryAccess::GPU_ONLY:
+            allocCreateInfo.usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE;
+            break;
+
+        case BufferMemoryAccess::CPU_UPLOAD:
+            allocCreateInfo.flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT |
+                                    VMA_ALLOCATION_CREATE_MAPPED_BIT;
+            break;
+
+        case BufferMemoryAccess::CPU_READBACK:
+            allocCreateInfo.flags =
+                VMA_ALLOCATION_CREATE_HOST_ACCESS_RANDOM_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT;
+            break;
+    }
 
     vmaCreateBuffer(allocator,
         reinterpret_cast<VkBufferCreateInfo*>(&bufferCI),
@@ -43,14 +45,17 @@ bool Buffer::setData(std::span<uint8_t> data, std::uint32_t offset) {
     return setData(data.data(), data.size(), offset);
 }
 
-bool Buffer::setData(std::uint8_t *data, std::uint32_t size, std::uint32_t offset) {
-    if (size > _allocationInfo.size - offset) {
-        // fail -- not enough rooom
+bool Buffer::setData(const void* data, std::uint32_t size, std::uint32_t offset) {
+    if (_desc.memoryAccess == BufferMemoryAccess::GPU_ONLY)
         return false;
-    }
-    std::memcpy((std::uint8_t*)_allocationInfo.pMappedData + offset, data, size);
-    return true;
-}
 
+    if (!_allocationInfo.pMappedData)
+        return false;
+
+    if (offset > _desc.size || size > _desc.size - offset)
+        return false;
+
+    std::memcpy(static_cast<std::uint8_t*>(_allocationInfo.pMappedData) + offset, data, size);
+}
 
 }  // namespace okay::rhi

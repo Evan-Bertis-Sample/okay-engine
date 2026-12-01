@@ -97,10 +97,12 @@
 #include <okay/core/ui/ui.hpp>
 
 // okay/util
+#include <okay/util/concurrency.hpp>
 #include <okay/util/dirty_set.hpp>
 #include <okay/util/export.hpp>
 #include <okay/util/format.hpp>
 #include <okay/util/logger.hpp>
+#include <okay/util/memory_pool.hpp>
 #include <okay/util/object_pool.hpp>
 #include <okay/util/option.hpp>
 #include <okay/util/property.hpp>
