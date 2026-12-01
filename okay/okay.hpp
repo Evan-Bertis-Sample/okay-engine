@@ -44,7 +44,6 @@
 // okay/core/engine
 #include <okay/core/engine/engine.hpp>
 #include <okay/core/engine/event.hpp>
-#include <okay/core/engine/logger.hpp>
 #include <okay/core/engine/reload.hpp>
 #include <okay/core/engine/resource.hpp>
 #include <okay/core/engine/system.hpp>
@@ -64,7 +63,6 @@
 #include <okay/core/renderer/renderer.hpp>
 #include <okay/core/renderer/renderer_util.hpp>
 #include <okay/core/renderer/shader.hpp>
-#include <okay/core/renderer/surface.hpp>
 #include <okay/core/renderer/texture.hpp>
 #include <okay/core/renderer/uniform.hpp>
 
@@ -76,6 +74,9 @@
 
 // okay/core/renderer/passes
 #include <okay/core/renderer/passes/scene_pass.hpp>
+
+// okay/core/renderer2
+#include <okay/core/renderer2/test_renderer.hpp>
 
 // okay/core/tween
 #include <okay/core/tween/i_okay_tween.hpp>
@@ -99,6 +100,7 @@
 #include <okay/util/dirty_set.hpp>
 #include <okay/util/export.hpp>
 #include <okay/util/format.hpp>
+#include <okay/util/logger.hpp>
 #include <okay/util/object_pool.hpp>
 #include <okay/util/option.hpp>
 #include <okay/util/property.hpp>

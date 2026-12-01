@@ -19,6 +19,7 @@ class UISystem : public ECSSystem<query::Get<TransformComponent, UIComponent>> {
    public:
     void onEntityAdded(QueryT::Item& item) override {
         auto& [transform, ui] = item.components;
+        _uis.try_emplace(item.entity);
     };
 
     void onPreTick(QueryT::Item& item) override {
@@ -32,14 +33,17 @@ class UISystem : public ECSSystem<query::Get<TransformComponent, UIComponent>> {
 
         Renderer* renderer = Engine.systems.getSystemChecked<Renderer>();
         UIElement root = ui::flexbox()(ui.uiBuilder());
-        ui.ui.update(root);
-        ui.ui.render(transform->position, ui.uiLayer, renderer);
+        _uis[item.entity].update(root);
+        _uis[item.entity].render(transform->position, ui.uiLayer, renderer);
     };
 
     void onEntityRemoved(QueryT::Item& item) override {
         auto& [transform, ui] = item.components;
-        ui.ui.cleanup();
+        _uis[item.entity].cleanup();
+        _uis.erase(item.entity);
     };
+
+    std::map<ECSEntity, UI> _uis;
 };
 
 }  // namespace okay

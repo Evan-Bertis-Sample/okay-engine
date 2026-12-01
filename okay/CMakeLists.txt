@@ -32,6 +32,7 @@ cmake_minimum_required(VERSION 3.29)
 project(${PROJECT} C CXX)
 
 set(CMAKE_LINKER_TYPE LLD)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # targets setup
 if(OKAY_RUNTIME STREQUAL "editor")
@@ -47,6 +48,7 @@ endif()
 add_library(okay ${OKAY_LIBRARY_TYPE})
 add_library(okay_platform ${OKAY_LIBRARY_TYPE})
 add_library(${PROJECT} ${OKAY_LIBRARY_TYPE})
+add_library(okay_rhi STATIC)
 add_library(okay_util STATIC)
 
 add_executable(okay_runtime)
@@ -72,9 +74,15 @@ endif()
 # c++ standard
 set_property(TARGET okay PROPERTY CXX_STANDARD 20)
 set_property(TARGET ${PROJECT} PROPERTY CXX_STANDARD 20)
+set_property(TARGET okay_platform PROPERTY CXX_STANDARD 20)
+set_property(TARGET okay_util PROPERTY CXX_STANDARD 20)
+set_property(TARGET okay_rhi PROPERTY CXX_STANDARD 20)
 
 target_compile_features(okay PUBLIC cxx_std_20)
 target_compile_features(${PROJECT} PUBLIC cxx_std_20)
+target_compile_features(okay_platform PUBLIC cxx_std_20)
+target_compile_features(okay_util PUBLIC cxx_std_20)
+target_compile_features(okay_rhi PUBLIC cxx_std_20)
 
 # Version guards for C++20 features
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
@@ -102,9 +110,9 @@ include(FetchContent)
 
 # define verbosity settings for Release Builds
 if(OKAY_BUILD_TYPE STREQUAL "Release")
-    target_compile_definitions(okay PUBLIC -DOKAY_RELEASE)
-    target_compile_definitions(okay PUBLIC -DOKAY_COMPILED_MIN_SEVERITY=2)
-    target_compile_definitions(okay PUBLIC -DOKAY_COMPILED_MIN_VERBOSITY=3)
+    target_compile_definitions(okay_util PUBLIC -DOKAY_RELEASE)
+    target_compile_definitions(okay_util PUBLIC -DOKAY_COMPILED_MIN_SEVERITY=2)
+    target_compile_definitions(okay_util PUBLIC -DOKAY_COMPILED_MIN_VERBOSITY=3)
 endif()
 
 
@@ -181,6 +189,27 @@ target_link_libraries(imgui
 )
 list(APPEND OKAY_ENGINE_LIBRARIES imgui)
 
+# VULKAN
+if (NOT IS_DIRECTORY $ENV{VULKAN_SDK})
+    message(WARNING "Vulkan SDK not detected, if installed please set VULKAN_SDK env var or manually provide libraries")
+else()
+    message(STATUS "Found Vulkan SDK in $ENV{VULKAN_SDK}")
+endif()
+
+if(DEFINED ENV{VULKAN_SDK})
+    list(APPEND CMAKE_PREFIX_PATH "$ENV{VULKAN_SDK}")
+endif()
+
+find_package(Vulkan REQUIRED)
+
+set(VULKAN_COMPILE_FLAGS
+    VULKAN_HPP_NO_STRUCT_CONSTRUCTORS
+    VULKAN_HPP_DISPATCH_LOADER_DYNAMIC=1
+    VK_NO_PROTOTYPES
+)
+
+# for VMA
+set(VULKAN_SDK_HEADERS $ENV{VULKAN_SDK})
 
 #
 # LINKING & INCLUDES
@@ -200,10 +229,13 @@ add_subdirectory(${OKAY_ENGINE_DIR}/util)
 add_subdirectory(${OKAY_ENGINE_DIR}/platform)
 target_include_directories(okay_platform PUBLIC ${OKAY_INCLUDE_LIST})
 
+# rhi
+add_subdirectory(${OKAY_ENGINE_DIR}/rhi)
+
 # engine
 target_include_directories(okay PUBLIC ${OKAY_INCLUDE_LIST})
 target_link_libraries(okay PUBLIC ${OKAY_ENGINE_LIBRARIES})
-target_link_libraries(okay PUBLIC okay_platform okay_util)
+target_link_libraries(okay PUBLIC okay_platform okay_rhi okay_util)
 target_compile_definitions(okay PRIVATE OKAY_BUILD_DLL)
 
 

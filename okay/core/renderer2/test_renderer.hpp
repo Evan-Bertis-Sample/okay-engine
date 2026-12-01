@@ -1,0 +1,51 @@
+// Copyright (c) 2026 Okay Engine contributors
+// SPDX-License-Identifier: MIT
+//
+// test_renderer.hpp - Okay Engine
+
+#pragma once
+
+// Test renderer for the development of renderer v2
+// directly accesses RHI for now
+
+#include <okay/core/engine/system.hpp>
+#include <okay/platform/surface.hpp>
+#include <okay/rhi/device.hpp>
+
+namespace okay {
+
+struct TestRendererSettings {
+    SurfaceConfig surfaceConfig;
+};
+
+class TestRenderer : public System<SystemScope::ENGINE> {
+   public:
+    TestRenderer(TestRendererSettings settings)
+        : _settings(settings),
+          _device(rhi::RenderDeviceConfig{
+              .applicationName = settings.surfaceConfig.title,
+          }) {}
+
+    void initialize() override;
+    void tick() override;
+
+   private:
+    static constexpr std::uint32_t MAX_FLAMES_IN_FLIGHT{2};
+
+    TestRendererSettings _settings;
+    rhi::RenderDevice _device;
+
+    struct RenderResources {
+        rhi::TextureHandle depthHandle;
+        rhi::BufferHandle vertexBuffer;
+    };
+
+    struct FrameResources {
+        vk::CommandBuffer _commandBuffer;
+    };
+
+    RenderResources _resources;
+    std::array<FrameResources, MAX_FLAMES_IN_FLIGHT> _frameResources;
+};
+
+}  // namespace okay

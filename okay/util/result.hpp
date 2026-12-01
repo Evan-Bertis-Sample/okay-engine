@@ -7,6 +7,7 @@
 
 #include <okay/util/type.hpp>
 
+#include <format>
 #include <functional>
 #include <optional>
 #include <string>
@@ -34,6 +35,10 @@ class Result {
 
     static Result<T> errorResult(std::string errorMessage) {
         return Result<T>(std::move(errorMessage));
+    }
+
+    static Result<T> errorResult(std::string errorMessage, Result<T> chain) {
+        return Result<T>(std::format("{}\n>{}", errorMessage, chain.error()));
     }
 
     Result() : _value(std::nullopt), _errorMessage("") {}

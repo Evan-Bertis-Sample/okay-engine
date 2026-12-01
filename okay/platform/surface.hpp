@@ -5,10 +5,8 @@
 
 #pragma once
 
-#include <okay/core/engine/system.hpp>
-#include <okay/core/renderer/gl.hpp>
-
 #include <memory>
+#include <vulkan/vulkan.hpp>
 
 namespace okay {
 
@@ -28,11 +26,17 @@ class Surface {
     Surface& operator=(Surface&&) noexcept;
 
     void initialize();
+    std::vector<const char*> requiredVulkanExtensions();
+    vk::SurfaceKHR createVulkanSurface(vk::Instance instance);
+
     bool shouldClose() const;
     void pollEvents();
     void swapBuffers();
     void destroy();
     void* getWindow();
+
+    std::uint32_t width() const;
+    std::uint32_t height() const;
 
    private:
     struct SurfaceImpl;                  // defined in the backend .cpp
