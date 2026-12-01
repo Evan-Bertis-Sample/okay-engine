@@ -7,12 +7,12 @@
 
 #include <okay/util/type.hpp>
 
+#include <format>
 #include <functional>
 #include <optional>
 #include <string>
 #include <type_traits>
 #include <utility>
-#include <format>
 
 namespace okay {
 
@@ -38,9 +38,7 @@ class Result {
     }
 
     static Result<T> errorResult(std::string errorMessage, Result<T> chain) {
-        return Result<T>(
-            std::format("{}\n>{}", errorMessage, chain.error())
-        );
+        return Result<T>(std::format("{}\n>{}", errorMessage, chain.error()));
     }
 
     Result() : _value(std::nullopt), _errorMessage("") {}

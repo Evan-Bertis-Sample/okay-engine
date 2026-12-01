@@ -17,8 +17,8 @@ namespace okay::rhi {
 
 struct SwapchainConfig {
     PlatformOption<vk::SurfaceFormatKHR> imageFormat{
-        PlatformOptions::onlyAccept((vk::SurfaceFormatKHR){.format = vk::Format::eR8G8B8A8Srgb,
-            .colorSpace = vk::ColorSpaceKHR::eSrgbNonlinear})};
+        PlatformOptions::onlyAccept((vk::SurfaceFormatKHR){
+            .format = vk::Format::eR8G8B8A8Srgb, .colorSpace = vk::ColorSpaceKHR::eSrgbNonlinear})};
 
     PlatformOption<vk::SurfaceTransformFlagBitsKHR> preTransform{
         PlatformOptions::onlyAccept(vk::SurfaceTransformFlagBitsKHR::eIdentity)};

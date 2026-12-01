@@ -87,7 +87,11 @@ Failable RenderDevice::initialize() {
         .queueCount = 1,
         .pQueuePriorities = &queuePriority,
     };
+
+    vk::PhysicalDeviceVulkan12Features vk12Features{.bufferDeviceAddress = true};
+
     vk::DeviceCreateInfo deviceCreateInfo{
+        .pNext = &vk12Features,
         .queueCreateInfoCount = 1,
         .pQueueCreateInfos = &queueCreateInfo,
         .enabledExtensionCount = static_cast<std::uint32_t>(VK_DEVICE_EXTENSIONS.size()),

@@ -1,7 +1,7 @@
 #include "swapchain.hpp"
 
-#include <vulkan/vulkan.hpp>
 #include <vulkan/vk_enum_string_helper.h>
+#include <vulkan/vulkan.hpp>
 
 namespace okay::rhi {
 
@@ -14,10 +14,6 @@ Failable Swapchain::initialize(vk::SurfaceKHR surface,
         physicalDevice.getSurfaceFormatsKHR(surface);
     std::vector<vk::PresentModeKHR> supportedPresentModes =
         physicalDevice.getSurfacePresentModesKHR(surface);
-
-    for (auto fmt : supportedFormats) {
-        std::cout << string_VkFormat((VkFormat)fmt.format) << " : " << string_VkColorSpaceKHR((VkColorSpaceKHR)fmt.colorSpace) << "\n";
-    }
 
     Option<vk::SurfaceFormatKHR> format = _config.imageFormat.select(supportedFormats);
     if (format.isNone()) {

@@ -45,12 +45,17 @@ class Buffer {
     Buffer(vk::Device device, VmaAllocator allocator, BufferDescription description);
 
     bool setData(std::span<uint8_t> data, std::uint32_t offset);
-    bool setData(std::uint8_t *data, std::uint32_t size, std::uint32_t offset);
+
+    template <typename T, std::size_t Extent>
+    bool setData(std::span<T, Extent> data, std::uint32_t offset = 0) {
+        return setData(data.data(), data.size_bytes(), offset);
+    }
+
+    bool setData(const void* data, std::uint32_t size, std::uint32_t offset);
 
     template <typename T>
     bool write(const T& structure, std::uint32_t offset) {
-        return setData(
-            std::span<uint8_t>{reinterpret_cast<uint8_t*>(&structure), sizeof(T)}, offset);
+        return setData(structure, sizeof(T), offset);
     }
 
    private:

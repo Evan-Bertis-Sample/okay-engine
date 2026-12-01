@@ -30,6 +30,8 @@ class TestRenderer : public System<SystemScope::ENGINE> {
     void tick() override;
 
    private:
+    static constexpr std::uint32_t MAX_FLAMES_IN_FLIGHT{2};
+
     TestRendererSettings _settings;
     rhi::RenderDevice _device;
 
@@ -38,7 +40,12 @@ class TestRenderer : public System<SystemScope::ENGINE> {
         rhi::BufferHandle vertexBuffer;
     };
 
+    struct FrameResources {
+        vk::CommandBuffer _commandBuffer;
+    };
+
     RenderResources _resources;
+    std::array<FrameResources, MAX_FLAMES_IN_FLIGHT> _frameResources;
 };
 
 }  // namespace okay

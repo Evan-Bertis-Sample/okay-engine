@@ -44,7 +44,9 @@ class RenderDevice {
     TextureFormat getDepthAttachmentFormat() const;
 
     // TODO: move surface to renderer
-    Surface& surface() { return _surface; }
+    Surface& surface() {
+        return _surface;
+    }
 
    private:
     vk::Instance _vkInstance;
