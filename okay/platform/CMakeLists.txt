@@ -58,11 +58,7 @@ add_subdirectory(
 target_link_libraries(okay_platform PUBLIC sockpp-static)
 target_link_libraries(okay_platform PRIVATE okay_util)
 
-# if(WIN32)
-#     set_target_properties(sockpp-static PROPERTIES
-#         RUNTIME_OUTPUT_DIRECTORY $<TARGET_FILE_DIR:okay_runtime>
-#     )
-# endif()
+
 
 # Let the backend subdir add sources/defs/libs to 'okay_platform'
 add_subdirectory(glfw)

@@ -27,6 +27,11 @@ target_sources(imgui PRIVATE
   ${OKAY_VENDOR_DIR}/imgui/backends/imgui_impl_glfw.cpp
 )
 
+
+target_compile_options(imgui PRIVATE
+    -fPIC
+)
+
 # link imgui with glfw
 target_link_libraries(imgui PRIVATE
   glfw
