@@ -65,4 +65,4 @@ target_link_libraries(okay_platform PRIVATE okay_util)
 # endif()
 
 # Let the backend subdir add sources/defs/libs to 'okay_platform'
-add_subdirectory(${OKAY_PLATFORM})
+add_subdirectory(glfw)
