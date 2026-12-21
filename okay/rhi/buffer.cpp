@@ -56,6 +56,7 @@ bool Buffer::setData(const void* data, std::uint32_t size, std::uint32_t offset)
         return false;
 
     std::memcpy(static_cast<std::uint8_t*>(_allocationInfo.pMappedData) + offset, data, size);
+    return true;
 }
 
 }  // namespace okay::rhi

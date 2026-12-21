@@ -21,28 +21,24 @@ target_include_directories(okay_platform PRIVATE
   ${OKAY_VENDOR_DIR}
 )
 
-target_compile_definitions(okay_platform PUBLIC __GLFW_SURFACE_H__)
 
 # add the glfw_backend of imgui to the imgui library
 target_sources(imgui PRIVATE
   ${OKAY_VENDOR_DIR}/imgui/backends/imgui_impl_glfw.cpp
 )
 
+
+target_compile_options(imgui PRIVATE
+    -fPIC
+)
+
 # link imgui with glfw
 target_link_libraries(imgui PRIVATE
   glfw
-  OpenGL::GL
 )
 
 # link low-level deps INTO the platform lib
 target_link_libraries(okay_platform PUBLIC
   glfw
-  OpenGL::GL
   imgui
-)
-
-# Force console subsystem on Windows
-target_link_options(${PROJECT} PRIVATE
-  $<$<AND:$<BOOL:${WIN32}>,$<CXX_COMPILER_ID:GNU,Clang>>:-Wl,-subsystem,console>
-  $<$<AND:$<BOOL:${WIN32}>,$<CXX_COMPILER_ID:MSVC>>:/SUBSYSTEM:CONSOLE>
 )
