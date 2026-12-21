@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include <okay/platform/surface.hpp>
+#include <okay/platform/window.hpp>
 #include <okay/rhi/buffer.hpp>
 #include <okay/rhi/swapchain.hpp>
 #include <okay/rhi/texture.hpp>
@@ -20,7 +20,7 @@ namespace okay::rhi {
 
 struct RenderDeviceConfig {
     const char* applicationName{"Okay Application"};
-    SurfaceConfig surfaceConfig;
+    WindowConfig windowConfig;
 };
 
 using TextureHandle = ObjectPool<Texture>::ObjectPoolHandle;
@@ -32,7 +32,7 @@ class RenderDevice {
     Logger logger;
 
     RenderDevice(const RenderDeviceConfig& config)
-        : config(config), _surface(config.surfaceConfig), _swapchain({}) {}
+        : config(config), _window(config.windowConfig), _swapchain({}) {}
 
     // lifetime
     Failable initialize();
@@ -43,9 +43,9 @@ class RenderDevice {
 
     TextureFormat getDepthAttachmentFormat() const;
 
-    // TODO: move surface to renderer
-    Surface& surface() {
-        return _surface;
+    // TODO: move window to renderer
+    Window& window() {
+        return _window;
     }
 
    private:
@@ -57,7 +57,7 @@ class RenderDevice {
     VmaAllocator _vmaAllocator;
 
     Swapchain _swapchain;
-    Surface _surface;
+    Window _window;
 
     bool _init{false};
     ObjectPool<Texture> _texturePool;

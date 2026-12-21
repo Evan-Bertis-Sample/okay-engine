@@ -1,0 +1,19 @@
+// Project-local debug tasks
+//
+// For more documentation on how to configure debug tasks,
+// see: https://zed.dev/docs/debugger
+[
+    {
+        "label": "Build & Debug Proto",
+        "adapter": "GDB",
+        "request": "launch",
+        "build": {
+            "command": "okay",
+            "args": ["demo", "--build-type", "debug", "--runtime-type", "editor"],
+            "cwd": "$ZED_WORKTREE_ROOT"
+        },
+        "program": "$ZED_WORKTREE_ROOT/proto/demo/.okay/build/linux_debug_editor/demo",
+        "args": [],
+        "cwd": "$ZED_WORKTREE_ROOT"
+    }
+]

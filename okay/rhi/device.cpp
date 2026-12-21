@@ -2,7 +2,7 @@
 
 #include "vulkan/vulkan.hpp"
 
-#include <okay/platform/surface.hpp>
+#include <okay/platform/window.hpp>
 #include <okay/rhi/buffer.hpp>
 #include <okay/rhi/swapchain.hpp>
 #include <okay/rhi/texture.hpp>
@@ -37,8 +37,8 @@ Failable RenderDevice::initialize() {
         .apiVersion = vk::ApiVersion12,
     };
 
-    _surface.initialize();
-    std::vector<const char*> requiredExtensions = _surface.requiredVulkanExtensions();
+    _window.initialize();
+    std::vector<const char*> requiredExtensions = _window.requiredVulkanExtensions();
 
     vk::InstanceCreateInfo instanceCreateInfo{
         .pApplicationInfo = &appInfo,
@@ -60,7 +60,7 @@ Failable RenderDevice::initialize() {
 
     _vkPhysicalDevice = physicalDevices[0];
 
-    _vkSurface = _surface.createVulkanSurface(_vkInstance);
+    _vkSurface = _window.createVulkanSurface(_vkInstance);
     vk::SurfaceCapabilitiesKHR surfaceCaps =
         _vkPhysicalDevice.getSurfaceCapabilitiesKHR(_vkSurface);
 
@@ -127,7 +127,12 @@ Failable RenderDevice::initialize() {
     // Swapchain initialization
 
     Failable swapchainCreated =
-        _swapchain.initialize(_vkSurface, _vkInstance, _vkPhysicalDevice, _vkDevice);
+        _swapchain.initialize(
+            _window,
+            _vkSurface,
+            _vkInstance,
+            _vkPhysicalDevice,
+            _vkDevice);
     if (!swapchainCreated) {
         return Failable::errorResult("Failed to create swapchain!", swapchainCreated);
     }
@@ -153,7 +158,7 @@ void RenderDevice::shutdown() {
     _vkInstance.destroySurfaceKHR(_vkSurface);
     _vkInstance.destroy();
 
-    _surface.destroy();
+    _window.destroy();
 }
 
 TextureHandle RenderDevice::createTexture(const TextureDescription& desc) {

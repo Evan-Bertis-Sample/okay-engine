@@ -9,13 +9,13 @@
 // directly accesses RHI for now
 
 #include <okay/core/engine/system.hpp>
-#include <okay/platform/surface.hpp>
+#include <okay/platform/window.hpp>
 #include <okay/rhi/device.hpp>
 
 namespace okay {
 
 struct TestRendererSettings {
-    SurfaceConfig surfaceConfig;
+    WindowConfig surfaceConfig;
 };
 
 class TestRenderer : public System<SystemScope::ENGINE> {

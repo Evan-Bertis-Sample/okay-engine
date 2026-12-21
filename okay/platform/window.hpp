@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Okay Engine contributors
 // SPDX-License-Identifier: MIT
 //
-// surface.hpp - Okay Engine
+// window.hpp - Okay Engine
 
 #pragma once
 
@@ -10,20 +10,20 @@
 
 namespace okay {
 
-struct SurfaceConfig {
+struct WindowConfig {
     int width{800};
     int height{600};
-    const char* title{"Okay Surface"};
+    const char* title{"Okay Window"};
     bool resizable{true};
     bool vsync{false};
 };
 
-class Surface {
+class Window {
    public:
-    explicit Surface(const SurfaceConfig& cfg);
-    ~Surface();  // non-virtual dtor is fine (no inheritance)
-    Surface(Surface&&) noexcept;
-    Surface& operator=(Surface&&) noexcept;
+    explicit Window(const WindowConfig& cfg);
+    ~Window();  // non-virtual dtor is fine (no inheritance)
+    Window(Window&&) noexcept;
+    Window& operator=(Window&&) noexcept;
 
     void initialize();
     std::vector<const char*> requiredVulkanExtensions();
@@ -39,8 +39,8 @@ class Surface {
     std::uint32_t height() const;
 
    private:
-    struct SurfaceImpl;                  // defined in the backend .cpp
-    std::unique_ptr<SurfaceImpl> _impl;  // opaque to callers
+    struct WindowImpl;                  // defined in the backend .cpp
+    std::unique_ptr<WindowImpl> _impl;  // opaque to callers
 };
 
 }  // namespace okay

@@ -1,11 +1,14 @@
 #include "swapchain.hpp"
 
+#include <limits>
 #include <vulkan/vk_enum_string_helper.h>
 #include <vulkan/vulkan.hpp>
 
 namespace okay::rhi {
 
-Failable Swapchain::initialize(vk::SurfaceKHR surface,
+Failable Swapchain::initialize(
+    const Window &window,
+    vk::SurfaceKHR surface,
     vk::Instance instance,
     vk::PhysicalDevice physicalDevice,
     vk::Device device) {
@@ -33,12 +36,20 @@ Failable Swapchain::initialize(vk::SurfaceKHR surface,
         return Failable::errorResult("Unable to select a supported preTransform!");
     }
 
+    vk::Extent2D swapchainExtent = surfaceCaps.currentExtent;
+    // special handling on wayland
+    if (swapchainExtent.height == std::numeric_limits<uint32_t>::max() ||
+        swapchainExtent.width == std::numeric_limits<uint32_t>::max()) {
+        swapchainExtent.height = window.height();
+        swapchainExtent.width = window.width();
+    }
+
     vk::SwapchainCreateInfoKHR swapchainCreateInfo{
         .surface = surface,
         .minImageCount = surfaceCaps.minImageCount,
         .imageFormat = format.value().format,
         .imageColorSpace = format.value().colorSpace,
-        .imageExtent = surfaceCaps.currentExtent,
+        .imageExtent = swapchainExtent,
         .imageArrayLayers = 1,
         .imageUsage = vk::ImageUsageFlagBits::eColorAttachment,
         .preTransform = transformFlags.value(),

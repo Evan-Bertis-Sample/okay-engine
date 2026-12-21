@@ -1,5 +1,5 @@
 #include <okay/core/renderer/gl.hpp>
-#include <okay/platform/surface.hpp>
+#include <okay/platform/window.hpp>
 
 #include <GLFW/glfw3.h>
 #include <iostream>
@@ -8,18 +8,18 @@
 
 namespace okay {
 
-struct Surface::SurfaceImpl {
-    SurfaceConfig cfg;
+struct Window::WindowImpl {
+    WindowConfig cfg;
     GLFWwindow* window = nullptr;
-    explicit SurfaceImpl(const SurfaceConfig& c) : cfg(c) {}
+    explicit WindowImpl(const WindowConfig& c) : cfg(c) {}
 };
 
-Surface::Surface(const SurfaceConfig& cfg) : _impl(std::make_unique<SurfaceImpl>(cfg)) {}
-Surface::~Surface() = default;
-Surface::Surface(Surface&&) noexcept = default;
-Surface& Surface::operator=(Surface&&) noexcept = default;
+Window::Window(const WindowConfig& cfg) : _impl(std::make_unique<WindowImpl>(cfg)) {}
+Window::~Window() = default;
+Window::Window(Window&&) noexcept = default;
+Window& Window::operator=(Window&&) noexcept = default;
 
-void Surface::initialize() {
+void Window::initialize() {
     if (!glfwInit())
         throw std::runtime_error("glfwInit failed");
 
@@ -34,7 +34,7 @@ void Surface::initialize() {
     }
 }
 
-vk::SurfaceKHR Surface::createVulkanSurface(vk::Instance instance) {
+vk::SurfaceKHR Window::createVulkanSurface(vk::Instance instance) {
     VkSurfaceKHR surface = VK_NULL_HANDLE;
     VkResult result = glfwCreateWindowSurface(instance, _impl->window, nullptr, &surface);
 
@@ -44,7 +44,7 @@ vk::SurfaceKHR Surface::createVulkanSurface(vk::Instance instance) {
     return vk::SurfaceKHR{surface};
 }
 
-std::vector<const char*> Surface::requiredVulkanExtensions() {
+std::vector<const char*> Window::requiredVulkanExtensions() {
     uint32_t count = 0;
     const char** extensions = glfwGetRequiredInstanceExtensions(&count);
 
@@ -60,37 +60,37 @@ std::vector<const char*> Surface::requiredVulkanExtensions() {
     return {extensions, extensions + count};
 }
 
-void* Surface::getWindow() {
+void* Window::getWindow() {
     return _impl->window;
 }
 
-bool Surface::shouldClose() const {
+bool Window::shouldClose() const {
     return _impl->window ? glfwWindowShouldClose(_impl->window) : true;
 }
 
-void Surface::pollEvents() {
+void Window::pollEvents() {
     glfwPollEvents();
 }
 
-void Surface::swapBuffers() {
+void Window::swapBuffers() {
     glfwSwapBuffers(_impl->window);
 }
 
-std::uint32_t Surface::width() const {
+std::uint32_t Window::width() const {
     int width = 0;
     int height = 0;
     glfwGetWindowSize(_impl->window, &width, &height);
     return width;
 }
 
-std::uint32_t Surface::height() const {
+std::uint32_t Window::height() const {
     int width = 0;
     int height = 0;
     glfwGetWindowSize(_impl->window, &width, &height);
     return height;
 }
 
-void Surface::destroy() {
+void Window::destroy() {
     if (_impl->window) {
         glfwDestroyWindow(_impl->window);
         _impl->window = nullptr;

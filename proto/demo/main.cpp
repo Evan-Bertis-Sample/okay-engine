@@ -15,7 +15,7 @@ static okay::ECSEntity s_light;
 static okay::ECSEntity s_camera;
 
 extern "C" OKAY_EXPORT void create(okay::Game* game, int argc, char* args[]) {
-    okay::SurfaceConfig surfaceConfig;
+    okay::WindowConfig surfaceConfig;
     surfaceConfig.width = 800;
     surfaceConfig.height = 480;
     surfaceConfig.title = "Okay Engine Demo";

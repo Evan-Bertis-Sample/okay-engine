@@ -22,8 +22,8 @@ void TestRenderer::initialize() {
         .format = _device.getDepthAttachmentFormat(),
         .type = rhi::TextureType::TYPE_2D,
         // TODO : remove coupling of render resolution to surface resolution
-        .width = _device.surface().width(),
-        .height = _device.surface().height(),
+        .width = _device.window().width(),
+        .height = _device.window().height(),
         .usage = rhi::TextureUsage::DEPTH_STENCIL,
     });
 

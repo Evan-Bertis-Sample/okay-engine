@@ -6,6 +6,7 @@
 #pragma once
 
 #include <okay/platform/platform_option.hpp>
+#include <okay/platform/window.hpp>
 #include <okay/rhi/texture.hpp>
 #include <okay/util/logger.hpp>
 #include <okay/util/object_pool.hpp>
@@ -34,7 +35,9 @@ class Swapchain {
    public:
     Swapchain(SwapchainConfig config) : _config(config) {}
 
-    Failable initialize(vk::SurfaceKHR surface,
+    Failable initialize(
+        const Window& window,
+        vk::SurfaceKHR surface,
         vk::Instance instance,
         vk::PhysicalDevice physicalDevice,
         vk::Device device);
