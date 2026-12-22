@@ -39,9 +39,10 @@ struct BufferDescription {
     BufferUsage usage{BufferUsage::TRANSFER_DEST};
     BufferMemoryAccess memoryAccess{BufferMemoryAccess::GPU_ONLY};
 };
+
 class Buffer {
    public:
-    Buffer();
+    Buffer() {}
     Buffer(vk::Device device, VmaAllocator allocator, BufferDescription description);
 
     bool setData(std::span<uint8_t> data, std::uint32_t offset);
