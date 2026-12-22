@@ -5,6 +5,7 @@
 #include <okay/rhi/buffer.hpp>
 #include <okay/rhi/texture.hpp>
 
+#include <GLFW/glfw3.h>
 #include <span>
 
 namespace okay {
@@ -43,6 +44,17 @@ void TestRenderer::initialize() {
     // indices
     _resources.vertexBuffer->setData(std::span(data.indices), data.vertices.size());
 }
-void TestRenderer::tick() {}
+
+void TestRenderer::tick() {
+    if (_device.window().shouldClose()) {
+        okay::Engine.shutdown();
+        return;
+    }
+
+    _device.window().pollEvents();
+}
+
+void TestRenderer::postTick() {
+}
 
 }  // namespace okay

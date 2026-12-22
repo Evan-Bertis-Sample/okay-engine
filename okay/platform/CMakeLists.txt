@@ -4,7 +4,7 @@ if(NOT DEFINED OKAY_PLATFORM)
     if(WIN32)
         set(OKAY_PLATFORM "windows")
     elseif(UNIX AND NOT APPLE)
-        set(OKAY_PLATFORM "rpi")
+        set(OKAY_PLATFORM "linux")
     elseif(APPLE)
         set(OKAY_PLATFORM "macos")
     else()
@@ -32,18 +32,14 @@ target_compile_definitions(okay_platform PUBLIC
 )
 
 # platform-headers
-
-file(GLOB OKAY_PLATFORM_SOURCES ${CMAKE_CURRENT_LIST_DIR}/*.cpp)
 file(GLOB OKAY_PLATFORM_HEADERS ${CMAKE_CURRENT_LIST_DIR}/*.hpp)
 
 target_sources(okay_rhi PRIVATE
     ${OKAY_PLATFORM_SOURCES}
-    ${OKAY_PLATFORM_HEADERS}
 )
 
 
 # sockpp
-
 set(SOCKPP_BUILD_SHARED OFF CACHE BOOL "" FORCE)
 set(SOCKPP_BUILD_STATIC ON CACHE BOOL "" FORCE)
 set(SOCKPP_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
@@ -58,7 +54,4 @@ add_subdirectory(
 target_link_libraries(okay_platform PUBLIC sockpp-static)
 target_link_libraries(okay_platform PRIVATE okay_util)
 
-
-
-# Let the backend subdir add sources/defs/libs to 'okay_platform'
 add_subdirectory(glfw)

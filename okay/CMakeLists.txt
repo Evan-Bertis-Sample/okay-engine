@@ -183,7 +183,6 @@ set(IMGUI_SOURCES
 )
 add_library(imgui STATIC ${IMGUI_SOURCES})
 target_include_directories(imgui PUBLIC ${IMGUI_DIR} ${IMGUI_DIR}/backends)
-# link glfw and OpenGL to imgui
 target_link_libraries(imgui
   PUBLIC
   OpenGL::GL
@@ -259,13 +258,6 @@ include(${OKAY_PROJECT_ROOT_DIR}/okay.cmake)
 
 target_link_libraries(${PROJECT} PUBLIC okay)
 target_link_libraries(okay_runtime PRIVATE ${PROJECT})
-
-
-# backwards compatability with older cmake, where there was no runtime
-# that owned the main() function
-# set_target_properties(${PROJECT} PROPERTIES
-#     LIBRARY_OUTPUT_NAME "game"
-# )
 
 set_target_properties(okay_runtime PROPERTIES
     RUNTIME_OUTPUT_NAME "${PROJECT}"

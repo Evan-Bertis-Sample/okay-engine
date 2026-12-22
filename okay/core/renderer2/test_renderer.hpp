@@ -28,6 +28,7 @@ class TestRenderer : public System<SystemScope::ENGINE> {
 
     void initialize() override;
     void tick() override;
+    void postTick() override;
 
    private:
     static constexpr std::uint32_t MAX_FLAMES_IN_FLIGHT{2};
