@@ -41,15 +41,18 @@ class TestRenderer : public System<SystemScope::ENGINE> {
     struct RenderResources {
         rhi::TextureHandle depthHandle;
         rhi::BufferHandle vertexBuffer;
+        rhi::CommandPool commandPool;
     };
 
     struct FrameResources {
-        rhi::CommandPool commandPool;
+        rhi::CommandBuffer commandBuffer;
         rhi::Fence fence;
     };
 
     RenderResources _resources;
     std::array<FrameResources, MAX_FLAMES_IN_FLIGHT> _frameResources;
+
+    std::uint32_t _frameIndex{0};
 };
 
 }  // namespace okay

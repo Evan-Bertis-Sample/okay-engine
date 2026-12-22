@@ -9,6 +9,8 @@
 #include <okay/rhi/buffer.hpp>
 #include <okay/rhi/swapchain.hpp>
 #include <okay/rhi/texture.hpp>
+#include <okay/rhi/command_buffer.hpp>
+#include <okay/rhi/synchronization.hpp>
 #include <okay/rhi/vma.hpp>
 #include <okay/util/logger.hpp>
 #include <okay/util/object_pool.hpp>
@@ -38,9 +40,13 @@ class RenderDevice {
     Failable initialize();
     void shutdown();
 
+    // RHI primitives
     TextureHandle createTexture(const TextureDescription& desc);
     BufferHandle createBuffer(const BufferDescription& desc);
+    CommandPool createCommandPool(const CommandPoolDescription &desc);
+    Fence createFence(const FenceDescription &desc = {});
 
+    // Platform queries
     TextureFormat getDepthAttachmentFormat() const;
 
     // TODO: move window to renderer

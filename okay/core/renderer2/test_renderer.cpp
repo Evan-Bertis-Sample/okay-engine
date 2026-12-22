@@ -28,8 +28,12 @@ void TestRenderer::initialize() {
         .usage = rhi::TextureUsage::DEPTH_STENCIL,
     });
 
-    MeshData data = okay::load::engineMeshData("models/teapot.obj");
+    _resources.commandPool = _device.createCommandPool({
+        .numBuffers = MAX_FLAMES_IN_FLIGHT,
+        .queueFamilyIndex = 0,  // TODO
+    });
 
+    MeshData data = okay::load::engineMeshData("models/teapot.obj");
     _resources.vertexBuffer = _device.createBuffer({
         .size =
             data.vertices.size() * sizeof(MeshVertex) + data.indices.size() * sizeof(std::uint32_t),
@@ -40,9 +44,16 @@ void TestRenderer::initialize() {
 
     // vertices
     _resources.vertexBuffer->setData(std::span(data.vertices), 0);
-
     // indices
     _resources.vertexBuffer->setData(std::span(data.indices), data.vertices.size());
+
+    // per frame resources
+    for (std::size_t frameIdx = 0; frameIdx < _frameResources.size(); frameIdx++) {
+        _frameResources[frameIdx] = {
+            .commandBuffer = _resources.commandPool.getBuffer(frameIdx),
+            .fence = _device.createFence(),
+        };
+    }
 }
 
 void TestRenderer::tick() {
@@ -52,9 +63,25 @@ void TestRenderer::tick() {
     }
 
     _device.window().pollEvents();
+
+    // TEST RENDER
+
+    FrameResources& fResources = _frameResources[_frameIndex];
+
+    // wait on fence
+    // bool timedOut = fResources.fence.waitBlocking(_device);
+
+    // acquire next image
+
+    // record command buffer
+
+    // submit
+
+    // present image
+
+    _frameIndex = (_frameIndex + 1) % MAX_FLAMES_IN_FLIGHT;
 }
 
-void TestRenderer::postTick() {
-}
+void TestRenderer::postTick() {}
 
 }  // namespace okay

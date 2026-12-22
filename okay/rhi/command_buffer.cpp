@@ -28,6 +28,13 @@ CommandPool::CommandPool(vk::Device device, CommandPoolDescription description) 
         });
 }
 
+CommandBuffer& CommandPool::getBuffer(std::uint32_t idx) {
+    if (idx < _cmdBuffers.size()) {
+        throw std::runtime_error("CommandPool::getBuffer: tried to grab a buffer that doesn't exist!");
+    }
+    return _cmdBuffers.at(idx);
+}
+
 void CommandBuffer::submit(CommandBuffer::Recorder &recorder) {
 }
 

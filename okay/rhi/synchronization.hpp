@@ -17,6 +17,9 @@ struct Fence {
     Fence() {}
     Fence(vk::Device device, FenceDescription description);
 
+    bool waitBlocking(vk::Device device, std::uint64_t timeoutNs = 3.2e7);
+    void reset(vk::Device device);
+
     private:
     vk::Fence _vkFence;
     FenceDescription _desc;

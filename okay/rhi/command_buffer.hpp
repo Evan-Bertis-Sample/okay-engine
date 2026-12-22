@@ -7,6 +7,8 @@
 
 #include <cstdint>
 #include <vulkan/vulkan.hpp>
+#include <okay/util/option.hpp>
+
 
 namespace okay::rhi {
 
@@ -41,6 +43,8 @@ class CommandPool {
    public:
     CommandPool();
     CommandPool(vk::Device device, CommandPoolDescription description);
+
+    CommandBuffer& getBuffer(std::uint32_t idx);
 
    private:
     CommandPoolDescription _desc;
