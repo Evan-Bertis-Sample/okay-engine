@@ -36,9 +36,9 @@ Buffer::Buffer(vk::Device device, VmaAllocator allocator, BufferDescription desc
     vmaCreateBuffer(allocator,
         reinterpret_cast<VkBufferCreateInfo*>(&bufferCI),
         &allocCreateInfo,
-        reinterpret_cast<VkBuffer*>(&_buffer),
-        &_allocation,
-        &_allocationInfo);
+        reinterpret_cast<VkBuffer*>(&_vkBuffer),
+        &_vmaAllocation,
+        &_vmaAllocInfo);
 }
 
 bool Buffer::setData(std::span<uint8_t> data, std::uint32_t offset) {
@@ -49,13 +49,13 @@ bool Buffer::setData(const void* data, std::uint32_t size, std::uint32_t offset)
     if (_desc.memoryAccess == BufferMemoryAccess::GPU_ONLY)
         return false;
 
-    if (!_allocationInfo.pMappedData)
+    if (!_vmaAllocInfo.pMappedData)
         return false;
 
     if (offset > _desc.size || size > _desc.size - offset)
         return false;
 
-    std::memcpy(static_cast<std::uint8_t*>(_allocationInfo.pMappedData) + offset, data, size);
+    std::memcpy(static_cast<std::uint8_t*>(_vmaAllocInfo.pMappedData) + offset, data, size);
     return true;
 }
 

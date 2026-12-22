@@ -12,11 +12,23 @@ namespace okay::rhi {
 
 class CommandBuffer {
    public:
+    struct Recorder {
+        Recorder(CommandBuffer &buf) :
+            _cmdBuf(buf) {}
+
+        private:
+        CommandBuffer &_cmdBuf;
+
+    };
+
     CommandBuffer() {};
-    CommandBuffer(vk::CommandBuffer cmdBuf) : _cmdBuffer(cmdBuf) {}
+    CommandBuffer(vk::CommandBuffer cmdBuf) : _vkCmdBuffer(cmdBuf) {}
+
+    Recorder begin() { return Recorder(*this); };
+    void submit(Recorder &recorder);
 
    private:
-    vk::CommandBuffer _cmdBuffer;
+    vk::CommandBuffer _vkCmdBuffer;
 };
 
 struct CommandPoolDescription {
@@ -32,7 +44,7 @@ class CommandPool {
 
    private:
     CommandPoolDescription _desc;
-    vk::CommandPool _pool;
+    vk::CommandPool _vkCmdPool;
     std::vector<CommandBuffer> _cmdBuffers;
 };
 

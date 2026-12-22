@@ -28,8 +28,8 @@ Texture::Texture(vk::Device device, VmaAllocator allocator, TextureDescription d
     VkResult createImageResult = vmaCreateImage(allocator,
         reinterpret_cast<VkImageCreateInfo*>(&imageCreateInfo),
         &allocCreateInfo,
-        reinterpret_cast<VkImage*>(&_image),
-        &_allocation,
+        reinterpret_cast<VkImage*>(&_vkImage),
+        &_vmaAllocation,
         nullptr);
 
     if (createImageResult != VK_SUCCESS) {
@@ -53,7 +53,7 @@ Texture::Texture(vk::Device device, VmaAllocator allocator, TextureDescription d
     }
 
     for (std::uint32_t i = 0; i < desc.mipLevels; i++) {
-        vk::ImageViewCreateInfo viewCreateInfo{.image = _image,
+        vk::ImageViewCreateInfo viewCreateInfo{.image = _vkImage,
             .viewType = imageViewType,
             .format = static_cast<vk::Format>(desc.format),
             .subresourceRange{
@@ -64,7 +64,7 @@ Texture::Texture(vk::Device device, VmaAllocator allocator, TextureDescription d
             }};
 
         vk::ImageView view = device.createImageView(viewCreateInfo);
-        _imageViews.push_back(view);
+        _vkImageViews.push_back(view);
     }
 }
 

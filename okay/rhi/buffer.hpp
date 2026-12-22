@@ -61,9 +61,9 @@ class Buffer {
 
    private:
     BufferDescription _desc;
-    vk::Buffer _buffer;
-    VmaAllocation _allocation;
-    VmaAllocationInfo _allocationInfo;
+    vk::Buffer _vkBuffer;
+    VmaAllocation _vmaAllocation;
+    VmaAllocationInfo _vmaAllocInfo;
 };
 
 };  // namespace okay::rhi

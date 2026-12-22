@@ -78,9 +78,9 @@ class Texture {
     static vk::ImageAspectFlags getAspectMask(TextureFormat format);
 
     TextureDescription _desc;
-    vk::Image _image;
-    std::vector<vk::ImageView> _imageViews;
-    VmaAllocation _allocation;
+    vk::Image _vkImage;
+    std::vector<vk::ImageView> _vkImageViews;
+    VmaAllocation _vmaAllocation;
 };
 
 }  // namespace okay::rhi

@@ -11,10 +11,10 @@ CommandPool::CommandPool(vk::Device device, CommandPoolDescription description) 
     vk::CommandPoolCreateInfo commandPoolCreateInfo {
         .queueFamilyIndex = description.queueFamilyIndex,
     };
-    _pool = device.createCommandPool(commandPoolCreateInfo);
+    _vkCmdPool = device.createCommandPool(commandPoolCreateInfo);
 
     vk::CommandBufferAllocateInfo cbCreateInfo {
-      .commandPool = _pool,
+      .commandPool = _vkCmdPool,
       .commandBufferCount = description.numBuffers
     };
     std::vector<vk::CommandBuffer> cmdBuffers = device.allocateCommandBuffers(cbCreateInfo);
@@ -26,6 +26,9 @@ CommandPool::CommandPool(vk::Device device, CommandPoolDescription description) 
         [](vk::CommandBuffer buffer) -> CommandBuffer {
            return CommandBuffer(buffer);
         });
+}
+
+void CommandBuffer::submit(CommandBuffer::Recorder &recorder) {
 }
 
 } // namespace okay::rhi
