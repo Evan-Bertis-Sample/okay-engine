@@ -20,8 +20,9 @@ Window::Window(Window&&) noexcept = default;
 Window& Window::operator=(Window&&) noexcept = default;
 
 void Window::initialize() {
-    glfwSetErrorCallback([](int error, const char *description) {
-       throw std::runtime_error(std::format("[GLFW ERROR] Glfw failed with code {}, description: '{}'", error, description));
+    glfwSetErrorCallback([](int error, const char* description) {
+        throw std::runtime_error(std::format(
+            "[GLFW ERROR] Glfw failed with code {}, description: '{}'", error, description));
     });
 
     if (!glfwInit())

@@ -1,18 +1,19 @@
 #include "synchronization.hpp"
 
+#include "vulkan/vulkan.hpp"
+
 #include <vulkan/vulkan.hpp>
 
 namespace okay::rhi {
 
-Fence::Fence(vk::Device device, FenceDescription description) :
-    _vkDevice(device),
-    _desc(description) {
+Fence::Fence(vk::Device device, FenceDescription description)
+    : _vkDevice(device), _desc(description) {
     vk::FenceCreateFlags flags{0};
     if (description.initSignaled) {
         flags |= vk::FenceCreateFlagBits::eSignaled;
     }
 
-    vk::FenceCreateInfo fenceCreateInfo {
+    vk::FenceCreateInfo fenceCreateInfo{
         .flags = flags,
     };
 
@@ -20,11 +21,7 @@ Fence::Fence(vk::Device device, FenceDescription description) :
 }
 
 bool Fence::waitBlocking(std::uint64_t timeoutNs) {
-    vk::Result result = _vkDevice.waitForFences(
-        _vkFence,
-        vk::True,
-        timeoutNs
-    );
+    vk::Result result = _vkDevice.waitForFences(_vkFence, vk::True, timeoutNs);
 
     if (result == vk::Result::eTimeout) {
         return false;
@@ -37,4 +34,10 @@ void Fence::reset() {
     _vkDevice.resetFences(_vkFence);
 }
 
-} // namespace okay::rhi
+GPUSemaphore::GPUSemaphore(vk::Device device, GPUSemaphoreDescription description)
+    : _vkDevice(device), _desc(description) {
+    vk::SemaphoreCreateInfo semaphoreCreateInfo{};
+    _vkSemaphore = device.createSemaphore(semaphoreCreateInfo);
+}
+
+}  // namespace okay::rhi

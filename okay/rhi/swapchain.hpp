@@ -7,6 +7,7 @@
 
 #include <okay/platform/platform_option.hpp>
 #include <okay/platform/window.hpp>
+#include <okay/rhi/synchronization.hpp>
 #include <okay/rhi/texture.hpp>
 #include <okay/util/logger.hpp>
 #include <okay/util/object_pool.hpp>
@@ -33,23 +34,22 @@ struct SwapchainConfig {
 
 class Swapchain {
    public:
-    Swapchain(SwapchainConfig config) : _config(config) {}
+    Swapchain() {}
+    Swapchain(vk::Device device, SwapchainConfig config) : _vkDevice(device), _config(config) {}
 
     Failable initialize(
-        const Window& window,
-        vk::SurfaceKHR surface,
-        vk::Instance instance,
-        vk::PhysicalDevice physicalDevice,
-        vk::Device device);
+        const Window& window, vk::SurfaceKHR surface, vk::PhysicalDevice physicalDevice);
     void shutdown(vk::Device device);
 
-    vk::SwapchainKHR getVk() {
-        return _swapchain;
-    }
+    Texture getNextImage(
+        GPUSemaphore semaphore, std::uint64_t timeout = SyncTimeouts::AGGRESSIVE_NS);
 
    private:
     SwapchainConfig _config;
-    vk::SwapchainKHR _swapchain;
+
+    vk::Device _vkDevice;
+    vk::SwapchainKHR _vkSwapchain;
+    TextureDescription _swapchainImageTextureDesc;
 };
 
 }  // namespace okay::rhi

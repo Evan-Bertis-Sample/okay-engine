@@ -23,8 +23,8 @@ void TestRenderer::initialize() {
         .format = _device.getDepthAttachmentFormat(),
         .type = rhi::TextureType::TYPE_2D,
         // TODO : remove coupling of render resolution to surface resolution
-        .width = _device.window().width(),
-        .height = _device.window().height(),
+        .width = _device.window.width(),
+        .height = _device.window.height(),
         .usage = rhi::TextureUsage::DEPTH_STENCIL,
     });
 
@@ -49,20 +49,19 @@ void TestRenderer::initialize() {
 
     // per frame resources
     for (std::size_t frameIdx = 0; frameIdx < _frameResources.size(); frameIdx++) {
-        _frameResources[frameIdx] = {
-            .commandBuffer = _resources.commandPool.getBuffer(frameIdx),
+        _frameResources[frameIdx] = {.commandBuffer = _resources.commandPool.getBuffer(frameIdx),
             .fence = _device.createFence(),
-        };
+            .imageAcquiredSemaphore = _device.createSemaphore()};
     }
 }
 
 void TestRenderer::tick() {
-    if (_device.window().shouldClose()) {
+    if (_device.window.shouldClose()) {
         okay::Engine.shutdown();
         return;
     }
 
-    _device.window().pollEvents();
+    _device.window.pollEvents();
 
     // TEST RENDER
     renderNextFrame();
@@ -72,9 +71,7 @@ void TestRenderer::tick() {
 void TestRenderer::postTick() {}
 
 void TestRenderer::renderNextFrame() {
-
     FrameResources& fResources = _frameResources[_frameIndex];
-
     // wait on fence
     bool timedOut = fResources.fence.waitBlocking();
     if (timedOut) {
@@ -85,13 +82,13 @@ void TestRenderer::renderNextFrame() {
     fResources.fence.reset();
 
     // acquire next image
+    rhi::Texture nextImage = _device.swapchain.getNextImage(fResources.imageAcquiredSemaphore);
 
     // record command buffer
 
     // submit
 
     // present image
-
 }
 
 }  // namespace okay

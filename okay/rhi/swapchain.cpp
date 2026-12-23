@@ -1,5 +1,9 @@
 #include "swapchain.hpp"
 
+#include "okay/rhi/synchronization.hpp"
+#include "okay/rhi/texture.hpp"
+#include "vulkan/vulkan.hpp"
+
 #include <limits>
 #include <vulkan/vk_enum_string_helper.h>
 #include <vulkan/vulkan.hpp>
@@ -7,11 +11,11 @@
 namespace okay::rhi {
 
 Failable Swapchain::initialize(
-    const Window &window,
-    vk::SurfaceKHR surface,
-    vk::Instance instance,
-    vk::PhysicalDevice physicalDevice,
-    vk::Device device) {
+    const Window& window, vk::SurfaceKHR surface, vk::PhysicalDevice physicalDevice) {
+    if (!_vkDevice) [[unlikely]] {
+        return Failable::errorResult("Swapchain was not given a vk::Device at construction!");
+    }
+
     vk::SurfaceCapabilitiesKHR surfaceCaps = physicalDevice.getSurfaceCapabilitiesKHR(surface);
     std::vector<vk::SurfaceFormatKHR> supportedFormats =
         physicalDevice.getSurfaceFormatsKHR(surface);
@@ -57,13 +61,39 @@ Failable Swapchain::initialize(
         .presentMode = present.value(),
     };
 
-    _swapchain = device.createSwapchainKHR(swapchainCreateInfo);
+    _swapchainImageTextureDesc =
+        (TextureDescription){.format = Convert::toRhiFormat(format.value().format),
+            .type = TextureType::TYPE_2D,
+            .width = swapchainExtent.width,
+            .height = swapchainExtent.height,
+            .usage = TextureUsage::COLOR_ATTACHMENT,
+            .mipLevels = 0};
+
+    _vkSwapchain = _vkDevice.createSwapchainKHR(swapchainCreateInfo);
 
     return Failable::ok();
 }
 
 void Swapchain::shutdown(vk::Device device) {
-    device.destroySwapchainKHR(_swapchain);
+    device.destroySwapchainKHR(_vkSwapchain);
+}
+
+Texture Swapchain::getNextImage(GPUSemaphore semaphore, std::uint64_t timeout) {
+    vk::AcquireNextImageInfoKHR acquireInfo{
+        .swapchain = _vkSwapchain,
+        .timeout = timeout,
+        .semaphore = semaphore.toVk(),
+    };
+
+    auto result = _vkDevice.acquireNextImage2KHR(acquireInfo);
+    if (!result.has_value()) {
+        return Texture();
+    }
+
+    std::vector<vk::Image> images = _vkDevice.getSwapchainImagesKHR(_vkSwapchain);
+    vk::Image image = images[result.value];
+
+    return Texture(_vkDevice, image, _swapchainImageTextureDesc);
 }
 
 }  // namespace okay::rhi

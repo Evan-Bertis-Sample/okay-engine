@@ -10,8 +10,8 @@
 
 #include <okay/core/engine/system.hpp>
 #include <okay/platform/window.hpp>
-#include <okay/rhi/device.hpp>
 #include <okay/rhi/command_buffer.hpp>
+#include <okay/rhi/device.hpp>
 #include <okay/rhi/synchronization.hpp>
 
 namespace okay {
@@ -47,6 +47,7 @@ class TestRenderer : public System<SystemScope::ENGINE> {
     struct FrameResources {
         rhi::CommandBuffer commandBuffer;
         rhi::Fence fence;
+        rhi::GPUSemaphore imageAcquiredSemaphore;
     };
 
     RenderResources _resources;

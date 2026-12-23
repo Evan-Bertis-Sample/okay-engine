@@ -54,6 +54,19 @@ constexpr TextureUsage operator|(TextureUsage lhs, TextureUsage rhs) noexcept {
                                      static_cast<std::underlying_type<TextureUsage>::type>(rhs));
 }
 
+// TODO: remove vulkan types from enum declaration to use proper conversion functions between shared
+// rhi and graphics api enums
+
+struct Convert {
+    static inline TextureFormat toRhiFormat(vk::Format format) {
+        return static_cast<TextureFormat>(format);
+    }
+
+    static inline vk::Format toVkFormat(TextureFormat format) {
+        return static_cast<vk::Format>(format);
+    }
+};
+
 struct TextureDescription {
     TextureFormat format{TextureFormat::RGBA8};
     TextureType type{TextureType::TYPE_2D};
@@ -73,6 +86,7 @@ class Texture {
    public:
     Texture() {}
     Texture(vk::Device device, VmaAllocator allocator, TextureDescription description);
+    Texture(vk::Device device, vk::Image image, TextureDescription description);
 
    private:
     static vk::ImageAspectFlags getAspectMask(TextureFormat format);

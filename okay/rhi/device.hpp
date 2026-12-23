@@ -7,10 +7,10 @@
 
 #include <okay/platform/window.hpp>
 #include <okay/rhi/buffer.hpp>
-#include <okay/rhi/swapchain.hpp>
-#include <okay/rhi/texture.hpp>
 #include <okay/rhi/command_buffer.hpp>
+#include <okay/rhi/swapchain.hpp>
 #include <okay/rhi/synchronization.hpp>
+#include <okay/rhi/texture.hpp>
 #include <okay/rhi/vma.hpp>
 #include <okay/util/logger.hpp>
 #include <okay/util/object_pool.hpp>
@@ -32,9 +32,13 @@ class RenderDevice {
    public:
     RenderDeviceConfig config;
     Logger logger;
+    Swapchain swapchain;
+
+    // TODO: move window to renderer
+    Window window;
 
     RenderDevice(const RenderDeviceConfig& config)
-        : config(config), _window(config.windowConfig), _swapchain({}) {}
+        : config(config), window(config.windowConfig), swapchain() {}
 
     // lifetime
     Failable initialize();
@@ -43,16 +47,14 @@ class RenderDevice {
     // RHI primitives
     TextureHandle createTexture(const TextureDescription& desc);
     BufferHandle createBuffer(const BufferDescription& desc);
-    CommandPool createCommandPool(const CommandPoolDescription &desc);
-    Fence createFence(const FenceDescription &desc = {});
+    CommandPool createCommandPool(const CommandPoolDescription& desc);
+
+    // TODO: create a higher-level synchronization primitive in the vein of other RHIs
+    Fence createFence(const FenceDescription& desc = {});
+    GPUSemaphore createSemaphore(const GPUSemaphoreDescription& desc = {});
 
     // Platform queries
     TextureFormat getDepthAttachmentFormat() const;
-
-    // TODO: move window to renderer
-    Window& window() {
-        return _window;
-    }
 
    private:
     vk::Instance _vkInstance;
@@ -61,9 +63,6 @@ class RenderDevice {
     vk::Queue _vkGraphicsQueue;
     vk::SurfaceKHR _vkSurface;
     VmaAllocator _vmaAllocator;
-
-    Swapchain _swapchain;
-    Window _window;
 
     bool _init{false};
     ObjectPool<Texture> _texturePool;

@@ -5,29 +5,29 @@
 
 #pragma once
 
-#include <cstdint>
-#include <vulkan/vulkan.hpp>
 #include <okay/util/option.hpp>
 
+#include <cstdint>
+#include <vulkan/vulkan.hpp>
 
 namespace okay::rhi {
 
 class CommandBuffer {
    public:
     struct Recorder {
-        Recorder(CommandBuffer &buf) :
-            _cmdBuf(buf) {}
+        Recorder(CommandBuffer& buf) : _cmdBuf(buf) {}
 
-        private:
-        CommandBuffer &_cmdBuf;
-
+       private:
+        CommandBuffer& _cmdBuf;
     };
 
     CommandBuffer() {};
     CommandBuffer(vk::CommandBuffer cmdBuf) : _vkCmdBuffer(cmdBuf) {}
 
-    Recorder begin() { return Recorder(*this); };
-    void submit(Recorder &recorder);
+    Recorder begin() {
+        return Recorder(*this);
+    };
+    void submit(Recorder& recorder);
 
    private:
     vk::CommandBuffer _vkCmdBuffer;

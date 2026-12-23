@@ -21,6 +21,7 @@ static std::vector<const char*> VK_LAYERS = {"VK_LAYER_KHRONOS_validation"};
 
 static std::vector<const char*> VK_DEVICE_EXTENSIONS = {
     VK_KHR_SWAPCHAIN_EXTENSION_NAME,
+    VK_KHR_SYNCHRONIZATION_2_EXTENSION_NAME,
 };
 
 Failable RenderDevice::initialize() {
@@ -39,8 +40,8 @@ Failable RenderDevice::initialize() {
         .apiVersion = vk::ApiVersion12,
     };
 
-    _window.initialize();
-    std::vector<const char*> requiredExtensions = _window.requiredVulkanExtensions();
+    window.initialize();
+    std::vector<const char*> requiredExtensions = window.requiredVulkanExtensions();
 
     vk::InstanceCreateInfo instanceCreateInfo{
         .pApplicationInfo = &appInfo,
@@ -62,7 +63,7 @@ Failable RenderDevice::initialize() {
 
     _vkPhysicalDevice = physicalDevices[0];
 
-    _vkSurface = _window.createVulkanSurface(_vkInstance);
+    _vkSurface = window.createVulkanSurface(_vkInstance);
     vk::SurfaceCapabilitiesKHR surfaceCaps =
         _vkPhysicalDevice.getSurfaceCapabilitiesKHR(_vkSurface);
 
@@ -127,16 +128,10 @@ Failable RenderDevice::initialize() {
     }
 
     // Swapchain initialization
-
-    Failable swapchainCreated =
-        _swapchain.initialize(
-            _window,
-            _vkSurface,
-            _vkInstance,
-            _vkPhysicalDevice,
-            _vkDevice);
-    if (!swapchainCreated) {
-        return Failable::errorResult("Failed to create swapchain!", swapchainCreated);
+    swapchain = Swapchain(_vkDevice, {});
+    Failable swapchainInitialized = swapchain.initialize(window, _vkSurface, _vkPhysicalDevice);
+    if (!swapchainInitialized) {
+        return Failable::errorResult("Failed to initialize swapchain!", swapchainInitialized);
     }
 
     _init = true;
@@ -154,13 +149,13 @@ void RenderDevice::shutdown() {
 
     _vkDevice.waitIdle();
 
-    _swapchain.shutdown(_vkDevice);
+    swapchain.shutdown(_vkDevice);
     _vkDevice.destroy();
 
     _vkInstance.destroySurfaceKHR(_vkSurface);
     _vkInstance.destroy();
 
-    _window.destroy();
+    window.destroy();
 }
 
 TextureHandle RenderDevice::createTexture(const TextureDescription& desc) {
@@ -193,12 +188,16 @@ BufferHandle RenderDevice::createBuffer(const BufferDescription& desc) {
     return BufferHandle::invalidHandle();
 }
 
-CommandPool RenderDevice::createCommandPool(const CommandPoolDescription &desc) {
+CommandPool RenderDevice::createCommandPool(const CommandPoolDescription& desc) {
     return CommandPool(_vkDevice, desc);
 }
 
-Fence RenderDevice::createFence(const FenceDescription &desc) {
+Fence RenderDevice::createFence(const FenceDescription& desc) {
     return Fence(_vkDevice, desc);
+}
+
+GPUSemaphore RenderDevice::createSemaphore(const GPUSemaphoreDescription& desc) {
+    return GPUSemaphore(_vkDevice, desc);
 }
 
 }  // namespace okay::rhi

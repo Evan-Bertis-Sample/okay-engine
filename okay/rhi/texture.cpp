@@ -53,7 +53,8 @@ Texture::Texture(vk::Device device, VmaAllocator allocator, TextureDescription d
     }
 
     for (std::uint32_t i = 0; i < desc.mipLevels; i++) {
-        vk::ImageViewCreateInfo viewCreateInfo{.image = _vkImage,
+        vk::ImageViewCreateInfo viewCreateInfo{
+            .image = _vkImage,
             .viewType = imageViewType,
             .format = static_cast<vk::Format>(desc.format),
             .subresourceRange{
@@ -61,11 +62,26 @@ Texture::Texture(vk::Device device, VmaAllocator allocator, TextureDescription d
                 .baseMipLevel = i,
                 .levelCount = 1,
                 .layerCount = 1,
-            }};
+            },
+        };
 
         vk::ImageView view = device.createImageView(viewCreateInfo);
         _vkImageViews.push_back(view);
     }
+}
+
+Texture::Texture(vk::Device device, vk::Image image, TextureDescription description)
+    : _vkImage(image), _desc(description) {
+    vk::ImageViewCreateInfo viewCreateInfo{.image = _vkImage,
+        .format = static_cast<vk::Format>(_desc.format),
+        .subresourceRange{
+            .aspectMask = Texture::getAspectMask(_desc.format),
+            .levelCount = 1,
+            .layerCount = 1,
+        }};
+
+    vk::ImageView view = device.createImageView(viewCreateInfo);
+    _vkImageViews.push_back(view);
 }
 
 vk::ImageAspectFlags Texture::getAspectMask(TextureFormat format) {

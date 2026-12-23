@@ -9,24 +9,44 @@
 
 namespace okay::rhi {
 
+struct SyncTimeouts {
+    static constexpr std::uint64_t AGGRESSIVE_NS = 3.2e7;
+};
+
 struct FenceDescription {
-  bool initSignaled{false};
+    bool initSignaled{false};
 };
 
 struct Fence {
     Fence() {}
     Fence(vk::Device device, FenceDescription description);
 
-    bool waitBlocking(std::uint64_t timeoutNs = 3.2e7);
+    bool waitBlocking(std::uint64_t timeoutNs = SyncTimeouts::AGGRESSIVE_NS);
     void reset();
 
-    private:
+   private:
     vk::Fence _vkFence;
     vk::Device _vkDevice;
     FenceDescription _desc;
 };
 
+// TODO: Remove semaphores from rhi
 
+struct GPUSemaphoreDescription {};
 
+struct GPUSemaphore {
+    GPUSemaphore() {}
+    GPUSemaphore(vk::Device device, GPUSemaphoreDescription description);
 
-} // namespace okay::rhi
+    // TODO: remove
+    vk::Semaphore toVk() const {
+        return _vkSemaphore;
+    }
+
+   private:
+    vk::Semaphore _vkSemaphore;
+    vk::Device _vkDevice;
+    GPUSemaphoreDescription _desc;
+};
+
+}  // namespace okay::rhi
