@@ -4,6 +4,8 @@
 #include <vector>
 #include <vulkan/vulkan.hpp>
 
+#include <okay/rhi/vulkan/vk_command_impl.hpp>
+
 namespace okay::rhi {
 
 CommandPool::CommandPool(vk::Device device, CommandPoolDescription description)
@@ -32,6 +34,24 @@ CommandBuffer& CommandPool::getBuffer(std::uint32_t idx) {
     throw std::runtime_error("CommandPool::getBuffer: tried to grab a buffer that doesn't exist!");
 }
 
-void CommandBuffer::submit(CommandBuffer::Recorder& recorder) {}
+void CommandBuffer::begin() {
+    vk::CommandBufferBeginInfo cbBeginInfo {
+        .flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit,
+    };
+    _vkCmdBuffer.begin(cbBeginInfo);
+}
+
+void CommandBuffer::submit() {
+
+}
+
+void CommandBuffer::add(const Command& command) {
+    std::visit(
+        [&](const auto &cmd) {
+            vkimpl::addToCb(_vkCmdBuffer, cmd);
+        },
+        command
+    );
+};
 
 }  // namespace okay::rhi

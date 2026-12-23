@@ -23,3 +23,12 @@ target_link_libraries(okay_rhi
     PRIVATE okay_platform okay_util glm
     PUBLIC Vulkan::Headers
 )
+
+# TODO: link backend implementtation based on target
+file(GLOB_RECURSE OKAY_RHI_BACKEND_SOURCES ${CMAKE_CURRENT_LIST_DIR}/vulkan/*.cpp)
+file(GLOB_RECURSE OKAY_RHI_BACKEND_HEADERS ${CMAKE_CURRENT_LIST_DIR}/vulkan/*.hpp)
+
+target_sources(okay_rhi PRIVATE
+    ${OKAY_RHI_BACKEND_SOURCES}
+    ${OKAY_RHI_BACKEND_HEADERS}
+)

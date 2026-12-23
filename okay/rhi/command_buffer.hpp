@@ -5,29 +5,26 @@
 
 #pragma once
 
+#include <okay/rhi/commands.hpp>
 #include <okay/util/option.hpp>
 
 #include <cstdint>
+#include <variant>
 #include <vulkan/vulkan.hpp>
 
 namespace okay::rhi {
 
+using Command = std::variant<cmd::SetViewport, cmd::SetClip>;
+
 class CommandBuffer {
    public:
-    struct Recorder {
-        Recorder(CommandBuffer& buf) : _cmdBuf(buf) {}
-
-       private:
-        CommandBuffer& _cmdBuf;
-    };
-
     CommandBuffer() {};
     CommandBuffer(vk::CommandBuffer cmdBuf) : _vkCmdBuffer(cmdBuf) {}
 
-    Recorder begin() {
-        return Recorder(*this);
-    };
-    void submit(Recorder& recorder);
+    void begin();
+    void submit();
+
+    void add(const Command &command);
 
    private:
     vk::CommandBuffer _vkCmdBuffer;

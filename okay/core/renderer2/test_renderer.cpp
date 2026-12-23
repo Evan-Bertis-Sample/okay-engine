@@ -1,5 +1,7 @@
 #include "test_renderer.hpp"
 
+#include "okay/rhi/commands.hpp"
+
 #include <okay/core/asset/asset_util.hpp>
 #include <okay/core/engine/engine.hpp>
 #include <okay/rhi/buffer.hpp>
@@ -85,6 +87,19 @@ void TestRenderer::renderNextFrame() {
     rhi::Texture nextImage = _device.swapchain.getNextImage(fResources.imageAcquiredSemaphore);
 
     // record command buffer
+    rhi::CommandBuffer& cb = fResources.commandBuffer;
+    cb.begin();
+    cb.add(rhi::cmd::SetViewport{
+        .width = static_cast<float>(_device.window.width()),
+        .height = static_cast<float>(_device.window.height()),
+    });
+
+    cb.add(rhi::cmd::SetClip{
+        .width = _device.window.width(),
+        .height = _device.window.height(),
+    });
+
+    cb.submit();
 
     // submit
 
