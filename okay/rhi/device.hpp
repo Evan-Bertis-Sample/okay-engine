@@ -56,6 +56,9 @@ class RenderDevice {
     // Platform queries
     TextureFormat getDepthAttachmentFormat() const;
 
+    // TODO: remove this
+    vk::Queue getGraphicsQueue() const { return _vkGraphicsQueue; }
+
    private:
     vk::Instance _vkInstance;
     vk::PhysicalDevice _vkPhysicalDevice;

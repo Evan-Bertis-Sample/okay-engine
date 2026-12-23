@@ -51,9 +51,12 @@ void TestRenderer::initialize() {
 
     // per frame resources
     for (std::size_t frameIdx = 0; frameIdx < _frameResources.size(); frameIdx++) {
-        _frameResources[frameIdx] = {.commandBuffer = _resources.commandPool.getBuffer(frameIdx),
+        _frameResources[frameIdx] = {
+            .commandBuffer = _resources.commandPool.getBuffer(frameIdx),
             .fence = _device.createFence(),
-            .imageAcquiredSemaphore = _device.createSemaphore()};
+            .imageAcquiredSemaphore = _device.createSemaphore(),
+            .renderCompleteSemaphore = _device.createSemaphore(),
+        };
     }
 }
 
@@ -88,7 +91,7 @@ void TestRenderer::renderNextFrame() {
 
     // record command buffer
     rhi::CommandBuffer& cb = fResources.commandBuffer;
-    cb.begin();
+    cb.begin(_device.getGraphicsQueue());
     cb.add(rhi::cmd::SetViewport{
         .width = static_cast<float>(_device.window.width()),
         .height = static_cast<float>(_device.window.height()),
@@ -99,9 +102,14 @@ void TestRenderer::renderNextFrame() {
         .height = _device.window.height(),
     });
 
-    cb.submit();
-
     // submit
+    cb.submit(
+        // wait on
+        {&fResources.imageAcquiredSemaphore, 1},
+        // signal
+        {&fResources.renderCompleteSemaphore, 1},
+        fResources.fence);
+
 
     // present image
 }

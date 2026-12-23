@@ -6,6 +6,7 @@
 #pragma once
 
 #include <okay/rhi/commands.hpp>
+#include <okay/rhi/synchronization.hpp>
 #include <okay/util/option.hpp>
 
 #include <cstdint>
@@ -21,13 +22,14 @@ class CommandBuffer {
     CommandBuffer() {};
     CommandBuffer(vk::CommandBuffer cmdBuf) : _vkCmdBuffer(cmdBuf) {}
 
-    void begin();
-    void submit();
+    void begin(vk::Queue queue);
+    void submit(std::span<GPUSemaphore> waitOn, std::span<GPUSemaphore> signalComplete, Fence fence);
 
     void add(const Command &command);
 
    private:
     vk::CommandBuffer _vkCmdBuffer;
+    vk::Queue _vkQueue;
 };
 
 struct CommandPoolDescription {

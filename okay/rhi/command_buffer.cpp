@@ -1,10 +1,12 @@
 #include "command_buffer.hpp"
 
+#include <okay/rhi/synchronization.hpp>
+#include <okay/rhi/vulkan/vk_command_impl.hpp>
+
 #include <algorithm>
+#include <iostream>
 #include <vector>
 #include <vulkan/vulkan.hpp>
-
-#include <okay/rhi/vulkan/vk_command_impl.hpp>
 
 namespace okay::rhi {
 
@@ -34,24 +36,59 @@ CommandBuffer& CommandPool::getBuffer(std::uint32_t idx) {
     throw std::runtime_error("CommandPool::getBuffer: tried to grab a buffer that doesn't exist!");
 }
 
-void CommandBuffer::begin() {
-    vk::CommandBufferBeginInfo cbBeginInfo {
+void CommandBuffer::begin(vk::Queue queue) {
+    _vkQueue = queue;
+    vk::CommandBufferBeginInfo cbBeginInfo{
         .flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit,
     };
     _vkCmdBuffer.begin(cbBeginInfo);
 }
 
-void CommandBuffer::submit() {
+void CommandBuffer::submit(
+    std::span<GPUSemaphore> waitOn, std::span<GPUSemaphore> signalComplete, Fence fence) {
+    std::vector<vk::SemaphoreSubmitInfoKHR> waitInfos{waitOn.size()};
+    for (const GPUSemaphore& sem : waitOn) {
+        waitInfos.push_back(vk::SemaphoreSubmitInfoKHR{
+            .semaphore = sem.toVk(),
+            .stageMask = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+        });
+    }
 
+    std::vector<vk::SemaphoreSubmitInfoKHR> signalInfos{signalComplete.size()};
+    for (const GPUSemaphore& sem : signalComplete) {
+        waitInfos.push_back(vk::SemaphoreSubmitInfoKHR{
+            .semaphore = sem.toVk(),
+            .stageMask = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+        });
+    }
+
+    vk::CommandBufferSubmitInfo cbSubmitInfo{
+        .commandBuffer = _vkCmdBuffer,
+    };
+
+    vk::SubmitInfo2KHR submitInfo{
+        .waitSemaphoreInfoCount = static_cast<uint32_t>(waitInfos.size()),
+        .pWaitSemaphoreInfos = waitInfos.data(),
+        .commandBufferInfoCount = 1,
+        .pCommandBufferInfos = &cbSubmitInfo,
+        .signalSemaphoreInfoCount = static_cast<uint32_t>(signalInfos.size()),
+        .pSignalSemaphoreInfos = signalInfos.data(),
+    };
+
+    try {
+        vk::Result res = _vkQueue.submit2(1, &submitInfo, fence.toVk());
+    } catch (const vk::SystemError& err) {
+        vk::Result resultCode = static_cast<vk::Result>(err.code().value());
+        std::cerr << "Vulkan Error (" << vk::to_string(resultCode) << "): " << err.what() << '\n';
+    }
 }
 
 void CommandBuffer::add(const Command& command) {
     std::visit(
-        [&](const auto &cmd) {
+        [&](const auto& cmd) {
             vkimpl::addToCb(_vkCmdBuffer, cmd);
         },
-        command
-    );
+        command);
 };
 
 }  // namespace okay::rhi

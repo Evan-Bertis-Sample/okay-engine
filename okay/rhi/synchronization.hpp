@@ -24,6 +24,9 @@ struct Fence {
     bool waitBlocking(std::uint64_t timeoutNs = SyncTimeouts::AGGRESSIVE_NS);
     void reset();
 
+    // TODO: remove vk
+    vk::Fence toVk() const { return _vkFence; }
+
    private:
     vk::Fence _vkFence;
     vk::Device _vkDevice;

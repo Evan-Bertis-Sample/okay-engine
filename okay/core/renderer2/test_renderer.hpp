@@ -48,6 +48,7 @@ class TestRenderer : public System<SystemScope::ENGINE> {
         rhi::CommandBuffer commandBuffer;
         rhi::Fence fence;
         rhi::GPUSemaphore imageAcquiredSemaphore;
+        rhi::GPUSemaphore renderCompleteSemaphore;
     };
 
     RenderResources _resources;
