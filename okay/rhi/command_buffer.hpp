@@ -41,7 +41,7 @@ struct CommandPoolDescription {
 
 class CommandPool {
    public:
-    CommandPool();
+    CommandPool() {}
     CommandPool(vk::Device device, CommandPoolDescription description);
 
     CommandBuffer& getBuffer(std::uint32_t idx);

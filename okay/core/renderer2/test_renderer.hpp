@@ -51,8 +51,9 @@ class TestRenderer : public System<SystemScope::ENGINE> {
 
     RenderResources _resources;
     std::array<FrameResources, MAX_FLAMES_IN_FLIGHT> _frameResources;
-
     std::uint32_t _frameIndex{0};
+
+    void renderNextFrame();
 };
 
 }  // namespace okay

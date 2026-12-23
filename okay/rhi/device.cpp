@@ -1,5 +1,7 @@
 #include "device.hpp"
 
+#include "okay/rhi/command_buffer.hpp"
+#include "okay/rhi/synchronization.hpp"
 #include "vulkan/vulkan.hpp"
 
 #include <okay/platform/window.hpp>
@@ -189,6 +191,14 @@ BufferHandle RenderDevice::createBuffer(const BufferDescription& desc) {
     }
 
     return BufferHandle::invalidHandle();
+}
+
+CommandPool RenderDevice::createCommandPool(const CommandPoolDescription &desc) {
+    return CommandPool(_vkDevice, desc);
+}
+
+Fence RenderDevice::createFence(const FenceDescription &desc) {
+    return Fence(_vkDevice, desc);
 }
 
 }  // namespace okay::rhi

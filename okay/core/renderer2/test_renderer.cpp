@@ -65,11 +65,24 @@ void TestRenderer::tick() {
     _device.window().pollEvents();
 
     // TEST RENDER
+    renderNextFrame();
+    _frameIndex = (_frameIndex + 1) % MAX_FLAMES_IN_FLIGHT;
+}
+
+void TestRenderer::postTick() {}
+
+void TestRenderer::renderNextFrame() {
 
     FrameResources& fResources = _frameResources[_frameIndex];
 
     // wait on fence
-    // bool timedOut = fResources.fence.waitBlocking(_device);
+    bool timedOut = fResources.fence.waitBlocking();
+    if (timedOut) {
+        // Something is wrong
+        Engine.logger.error("Failed to acquire frame resource!");
+        return;
+    }
+    fResources.fence.reset();
 
     // acquire next image
 
@@ -79,9 +92,6 @@ void TestRenderer::tick() {
 
     // present image
 
-    _frameIndex = (_frameIndex + 1) % MAX_FLAMES_IN_FLIGHT;
 }
-
-void TestRenderer::postTick() {}
 
 }  // namespace okay

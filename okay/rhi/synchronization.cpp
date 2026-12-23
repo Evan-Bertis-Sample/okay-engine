@@ -4,7 +4,9 @@
 
 namespace okay::rhi {
 
-Fence::Fence(vk::Device device, FenceDescription description) {
+Fence::Fence(vk::Device device, FenceDescription description) :
+    _vkDevice(device),
+    _desc(description) {
     vk::FenceCreateFlags flags{0};
     if (description.initSignaled) {
         flags |= vk::FenceCreateFlagBits::eSignaled;
@@ -17,8 +19,8 @@ Fence::Fence(vk::Device device, FenceDescription description) {
     _vkFence = device.createFence(fenceCreateInfo);
 }
 
-bool Fence::waitBlocking(vk::Device device, std::uint64_t timeoutNs) {
-    vk::Result result = device.waitForFences(
+bool Fence::waitBlocking(std::uint64_t timeoutNs) {
+    vk::Result result = _vkDevice.waitForFences(
         _vkFence,
         vk::True,
         timeoutNs
@@ -31,8 +33,8 @@ bool Fence::waitBlocking(vk::Device device, std::uint64_t timeoutNs) {
     return true;
 }
 
-void Fence::reset(vk::Device device) {
-    device.resetFences(_vkFence);
+void Fence::reset() {
+    _vkDevice.resetFences(_vkFence);
 }
 
 } // namespace okay::rhi
