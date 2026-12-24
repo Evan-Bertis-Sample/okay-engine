@@ -13,6 +13,7 @@ namespace okay::rhi {
 CommandPool::CommandPool(vk::Device device, CommandPoolDescription description)
     : _desc(description) {
     vk::CommandPoolCreateInfo commandPoolCreateInfo{
+        .flags = vk::CommandPoolCreateFlagBits::eResetCommandBuffer,
         .queueFamilyIndex = description.queueFamilyIndex,
     };
     _vkCmdPool = device.createCommandPool(commandPoolCreateInfo);

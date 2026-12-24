@@ -107,7 +107,7 @@ class Option {
     void operator->() && = delete;
     void operator->() const&& = delete;
 
-    operator bool() const noexcept {
+    explicit operator bool() const noexcept {
         return isSome();
     }
 

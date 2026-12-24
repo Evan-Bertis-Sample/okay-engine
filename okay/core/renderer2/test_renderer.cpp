@@ -135,7 +135,7 @@ void TestRenderer::renderNextFrame() {
         fResources.fence);
 
     // present image
-    _device.swapchain.present(_device.getGraphicsQueue(), fResources.renderCompleteSemaphore, nextImageIdx);
+    _device.swapchain.present(_device.getGraphicsQueue(), fResources.renderCompleteSemaphore, nextImageIdx.value());
 
     Engine.logger.debug("rendered frame!");
 }
