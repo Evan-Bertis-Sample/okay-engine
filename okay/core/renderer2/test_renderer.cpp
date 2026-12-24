@@ -87,7 +87,11 @@ void TestRenderer::renderNextFrame() {
     fResources.fence.reset();
 
     // acquire next image
-    rhi::Texture nextImage = _device.swapchain.getNextImage(fResources.imageAcquiredSemaphore);
+    Option<std::uint32_t> nextImage = _device.swapchain.getNextImageIdx(fResources.imageAcquiredSemaphore);
+    if (nextImage.isNone()) {
+        Engine.logger.error("Failed to acquire next image in the swapchain!");
+        return;
+    }
 
     // record command buffer
     rhi::CommandBuffer& cb = fResources.commandBuffer;
@@ -112,6 +116,7 @@ void TestRenderer::renderNextFrame() {
         fResources.fence);
 
     // present image
+    _device.swapchain.present(_device.getGraphicsQueue(), fResources.renderCompleteSemaphore, nextImage.value());
 }
 
 }  // namespace okay

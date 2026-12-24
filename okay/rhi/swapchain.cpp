@@ -79,17 +79,32 @@ void Swapchain::shutdown(vk::Device device) {
     device.destroySwapchainKHR(_vkSwapchain);
 }
 
-Texture Swapchain::getNextImage(GPUSemaphore semaphore, std::uint64_t timeout) {
+Option<std::uint32_t> Swapchain::getNextImageIdx(GPUSemaphore semaphore, std::uint64_t timeout) {
     uint32_t index = 0;
     vk::Result result = _vkDevice.acquireNextImageKHR(_vkSwapchain, timeout, semaphore.toVk(), {}, &index);
     if (result != vk::Result::eSuccess) {
-        return Texture();
+        return Option<std::uint32_t>::none();
     }
+    return Option<std::uint32_t>::some(index);
 
-    std::vector<vk::Image> images = _vkDevice.getSwapchainImagesKHR(_vkSwapchain);
-    vk::Image image = images[index];
 
-    return Texture(_vkDevice, image, _swapchainImageTextureDesc);
+    // (probably will be used down the line)
+    // std::vector<vk::Image> images = _vkDevice.getSwapchainImagesKHR(_vkSwapchain);
+    // vk::Image image = images[index];
+
+    // return Texture(_vkDevice, image, _swapchainImageTextureDesc);
+}
+
+void Swapchain::present(vk::Queue queue, GPUSemaphore waitOn, std::uint32_t imagesIndex) {
+    vk::Semaphore sem = waitOn.toVk();
+    vk::PresentInfoKHR presentInfo {
+      .waitSemaphoreCount = 1,
+      .pWaitSemaphores = &sem,
+      .swapchainCount = 1,
+      .pSwapchains = &_vkSwapchain,
+      .pImageIndices = &imagesIndex,
+    };
+    queue.presentKHR(presentInfo);
 }
 
 }  // namespace okay::rhi

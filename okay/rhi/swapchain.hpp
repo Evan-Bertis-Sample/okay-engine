@@ -41,8 +41,10 @@ class Swapchain {
         const Window& window, vk::SurfaceKHR surface, vk::PhysicalDevice physicalDevice);
     void shutdown(vk::Device device);
 
-    Texture getNextImage(
+    Option<std::uint32_t> getNextImageIdx(
         GPUSemaphore semaphore, std::uint64_t timeout = SyncTimeouts::MAX);
+
+    void present(vk::Queue queue, GPUSemaphore waitOn, std::uint32_t imagesIndex);
 
    private:
     SwapchainConfig _config;
