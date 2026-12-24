@@ -44,9 +44,14 @@ void CommandBuffer::begin(vk::Queue queue) {
     _vkCmdBuffer.begin(cbBeginInfo);
 }
 
+void CommandBuffer::end() {
+    _vkCmdBuffer.end();
+}
+
 void CommandBuffer::submit(
     std::span<GPUSemaphore> waitOn, std::span<GPUSemaphore> signalComplete, Fence fence) {
-    std::vector<vk::SemaphoreSubmitInfoKHR> waitInfos{waitOn.size()};
+    std::vector<vk::SemaphoreSubmitInfoKHR> waitInfos;
+    waitInfos.reserve(waitOn.size());
     for (const GPUSemaphore& sem : waitOn) {
         waitInfos.push_back(vk::SemaphoreSubmitInfoKHR{
             .semaphore = sem.toVk(),
@@ -54,9 +59,10 @@ void CommandBuffer::submit(
         });
     }
 
-    std::vector<vk::SemaphoreSubmitInfoKHR> signalInfos{signalComplete.size()};
+    std::vector<vk::SemaphoreSubmitInfoKHR> signalInfos;
+    signalInfos.reserve(signalComplete.size());
     for (const GPUSemaphore& sem : signalComplete) {
-        waitInfos.push_back(vk::SemaphoreSubmitInfoKHR{
+        signalInfos.push_back(vk::SemaphoreSubmitInfoKHR{
             .semaphore = sem.toVk(),
             .stageMask = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
         });

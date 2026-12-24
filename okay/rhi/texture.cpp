@@ -36,26 +36,10 @@ Texture::Texture(vk::Device device, VmaAllocator allocator, TextureDescription d
         throw std::runtime_error("Unable to create image!");
     }
 
-    vk::ImageViewType imageViewType = vk::ImageViewType::e2D;
-    switch (desc.type) {
-        case TextureType::TYPE_1D:
-            imageViewType = vk::ImageViewType::e1D;
-            break;
-        case TextureType::TYPE_2D:
-            imageViewType = vk::ImageViewType::e2D;
-            break;
-        case TextureType::TYPE_3D:
-            imageViewType = vk::ImageViewType::e3D;
-            break;
-        default:
-            // TODO: log this
-            break;
-    }
-
     for (std::uint32_t i = 0; i < desc.mipLevels; i++) {
         vk::ImageViewCreateInfo viewCreateInfo{
             .image = _vkImage,
-            .viewType = imageViewType,
+            .viewType = Convert::toVkType(desc.type),
             .format = static_cast<vk::Format>(desc.format),
             .subresourceRange{
                 .aspectMask = Texture::getAspectMask(desc.format),
@@ -72,13 +56,16 @@ Texture::Texture(vk::Device device, VmaAllocator allocator, TextureDescription d
 
 Texture::Texture(vk::Device device, vk::Image image, TextureDescription description)
     : _vkImage(image), _desc(description) {
-    vk::ImageViewCreateInfo viewCreateInfo{.image = _vkImage,
+    vk::ImageViewCreateInfo viewCreateInfo{
+        .image = _vkImage,
+        .viewType = Convert::toVkType(_desc.type),
         .format = static_cast<vk::Format>(_desc.format),
         .subresourceRange{
             .aspectMask = Texture::getAspectMask(_desc.format),
             .levelCount = 1,
             .layerCount = 1,
-        }};
+        },
+    };
 
     vk::ImageView view = device.createImageView(viewCreateInfo);
     _vkImageViews.push_back(view);

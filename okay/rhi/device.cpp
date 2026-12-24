@@ -91,17 +91,21 @@ Failable RenderDevice::initialize() {
         .pQueuePriorities = &queuePriority,
     };
 
-    vk::PhysicalDeviceVulkan12Features vk12Features{.bufferDeviceAddress = true};
-
     vk::DeviceCreateInfo deviceCreateInfo{
-        .pNext = &vk12Features,
         .queueCreateInfoCount = 1,
         .pQueueCreateInfos = &queueCreateInfo,
         .enabledExtensionCount = static_cast<std::uint32_t>(VK_DEVICE_EXTENSIONS.size()),
         .ppEnabledExtensionNames = VK_DEVICE_EXTENSIONS.data(),
     };
-
-    _vkDevice = _vkPhysicalDevice.createDevice(deviceCreateInfo);
+    // TODO: check that this device actually supports these features
+    vk::PhysicalDeviceVulkan12Features vk12Features{.bufferDeviceAddress = true};
+    vk::PhysicalDeviceVulkan13Features vk13Features{.synchronization2 = true };
+    vk::StructureChain<vk::DeviceCreateInfo, vk::PhysicalDeviceVulkan12Features, vk::PhysicalDeviceVulkan13Features> deviceChain {
+        deviceCreateInfo,
+        vk12Features,
+        vk13Features,
+    };
+    _vkDevice = _vkPhysicalDevice.createDevice(deviceChain.get<vk::DeviceCreateInfo>());
     VULKAN_HPP_DEFAULT_DISPATCHER.init(_vkDevice);
 
     _vkGraphicsQueue = _vkDevice.getQueue(queueFamilyIndex, 0);

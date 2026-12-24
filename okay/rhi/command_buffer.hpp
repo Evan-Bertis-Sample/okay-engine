@@ -23,6 +23,7 @@ class CommandBuffer {
     CommandBuffer(vk::CommandBuffer cmdBuf) : _vkCmdBuffer(cmdBuf) {}
 
     void begin(vk::Queue queue);
+    void end();
     void submit(std::span<GPUSemaphore> waitOn, std::span<GPUSemaphore> signalComplete, Fence fence);
 
     void add(const Command &command);

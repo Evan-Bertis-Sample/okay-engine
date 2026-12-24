@@ -65,6 +65,22 @@ struct Convert {
     static inline vk::Format toVkFormat(TextureFormat format) {
         return static_cast<vk::Format>(format);
     }
+
+    static inline vk::ImageViewType toVkType(TextureType type) {
+        switch (type) {
+            case TextureType::TYPE_1D:
+                return vk::ImageViewType::e1D;
+                break;
+            case TextureType::TYPE_2D:
+                return vk::ImageViewType::e2D;
+                break;
+            case TextureType::TYPE_3D:
+                return vk::ImageViewType::e3D;
+            default:
+                // TODO: log this
+                return vk::ImageViewType::e2D;
+        }
+    }
 };
 
 struct TextureDescription {

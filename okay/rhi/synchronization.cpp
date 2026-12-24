@@ -22,11 +22,9 @@ Fence::Fence(vk::Device device, FenceDescription description)
 
 bool Fence::waitBlocking(std::uint64_t timeoutNs) {
     vk::Result result = _vkDevice.waitForFences(_vkFence, vk::True, timeoutNs);
-
     if (result == vk::Result::eTimeout) {
         return false;
     }
-
     return true;
 }
 

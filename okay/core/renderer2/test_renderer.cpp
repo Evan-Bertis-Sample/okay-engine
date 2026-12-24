@@ -78,8 +78,8 @@ void TestRenderer::postTick() {}
 void TestRenderer::renderNextFrame() {
     FrameResources& fResources = _frameResources[_frameIndex];
     // wait on fence
-    bool timedOut = fResources.fence.waitBlocking();
-    if (timedOut) {
+    bool success = fResources.fence.waitBlocking();
+    if (!success) {
         // Something is wrong
         Engine.logger.error("Failed to acquire frame resource!");
         return;
@@ -103,13 +103,13 @@ void TestRenderer::renderNextFrame() {
     });
 
     // submit
+    cb.end();
     cb.submit(
         // wait on
         {&fResources.imageAcquiredSemaphore, 1},
         // signal
         {&fResources.renderCompleteSemaphore, 1},
         fResources.fence);
-
 
     // present image
 }

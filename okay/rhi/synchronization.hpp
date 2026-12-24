@@ -5,12 +5,14 @@
 
 #pragma once
 
+#include <limits>
 #include <vulkan/vulkan.hpp>
 
 namespace okay::rhi {
 
 struct SyncTimeouts {
-    static constexpr std::uint64_t AGGRESSIVE_NS = 3.2e7;
+    static constexpr std::uint64_t MAX = std::numeric_limits<std::uint64_t>::max();
+    static constexpr std::uint64_t AGGRESSIVE_NS = 1e8;
 };
 
 struct FenceDescription {
@@ -21,7 +23,7 @@ struct Fence {
     Fence() {}
     Fence(vk::Device device, FenceDescription description);
 
-    bool waitBlocking(std::uint64_t timeoutNs = SyncTimeouts::AGGRESSIVE_NS);
+    bool waitBlocking(std::uint64_t timeoutNs = SyncTimeouts::MAX);
     void reset();
 
     // TODO: remove vk

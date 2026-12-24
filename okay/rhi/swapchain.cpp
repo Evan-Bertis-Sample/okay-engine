@@ -7,6 +7,7 @@
 #include <limits>
 #include <vulkan/vk_enum_string_helper.h>
 #include <vulkan/vulkan.hpp>
+#include <vulkan/vulkan_core.h>
 
 namespace okay::rhi {
 
@@ -79,19 +80,14 @@ void Swapchain::shutdown(vk::Device device) {
 }
 
 Texture Swapchain::getNextImage(GPUSemaphore semaphore, std::uint64_t timeout) {
-    vk::AcquireNextImageInfoKHR acquireInfo{
-        .swapchain = _vkSwapchain,
-        .timeout = timeout,
-        .semaphore = semaphore.toVk(),
-    };
-
-    auto result = _vkDevice.acquireNextImage2KHR(acquireInfo);
-    if (!result.has_value()) {
+    uint32_t index = 0;
+    vk::Result result = _vkDevice.acquireNextImageKHR(_vkSwapchain, timeout, semaphore.toVk(), {}, &index);
+    if (result != vk::Result::eSuccess) {
         return Texture();
     }
 
     std::vector<vk::Image> images = _vkDevice.getSwapchainImagesKHR(_vkSwapchain);
-    vk::Image image = images[result.value];
+    vk::Image image = images[index];
 
     return Texture(_vkDevice, image, _swapchainImageTextureDesc);
 }

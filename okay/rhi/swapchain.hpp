@@ -42,7 +42,7 @@ class Swapchain {
     void shutdown(vk::Device device);
 
     Texture getNextImage(
-        GPUSemaphore semaphore, std::uint64_t timeout = SyncTimeouts::AGGRESSIVE_NS);
+        GPUSemaphore semaphore, std::uint64_t timeout = SyncTimeouts::MAX);
 
    private:
     SwapchainConfig _config;
