@@ -1,9 +1,7 @@
 #include "texture.hpp"
 
-#include "vulkan/vulkan.hpp"
-
 #include <okay/rhi/vma.hpp>
-
+#include <okay/rhi/command_buffer.hpp>
 #include <vulkan/vulkan.hpp>
 
 namespace okay::rhi {

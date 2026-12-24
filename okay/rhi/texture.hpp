@@ -6,7 +6,6 @@
 #pragma once
 
 #include <okay/rhi/vma.hpp>
-#include <okay/rhi/command_buffer.hpp>
 #include <okay/util/logger.hpp>
 #include <okay/util/result.hpp>
 
@@ -14,6 +13,8 @@
 #include <vulkan/vulkan.hpp>
 
 namespace okay::rhi {
+
+class CommandBuffer;
 
 enum class TextureFormat : std::uint32_t {
     // srgb (nonlinear)
@@ -110,6 +111,9 @@ class Texture {
     Texture(vk::Device device, vk::Image image, TextureDescription description);
 
     void transition(CommandBuffer &cb, TextureTransitionDescription transition);
+
+    // TODO: remove
+    vk::Image toVk() const { return _vkImage; }
 
    private:
     static vk::ImageAspectFlags getAspectMask(TextureFormat format);

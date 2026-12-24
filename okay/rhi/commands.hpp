@@ -6,6 +6,8 @@
 #pragma once
 
 #include <cstdint>
+#include <glm/glm.hpp>
+#include <okay/rhi/texture.hpp>
 
 namespace okay::rhi::cmd {
 
@@ -19,6 +21,11 @@ struct SetViewport {
 struct SetClip {
   std::uint32_t width;
   std::uint32_t height;
+};
+
+struct ClearColor {
+    Texture texture;
+    glm::vec4 color;
 };
 
 } // namespace okay::rhi::cmd

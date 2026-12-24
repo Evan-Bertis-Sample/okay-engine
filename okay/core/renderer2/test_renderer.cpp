@@ -109,6 +109,10 @@ void TestRenderer::renderNextFrame() {
         .width = _device.window.width(),
         .height = _device.window.height(),
     });
+    cb.add(rhi::cmd::ClearColor{
+        .texture = nextImage,
+        .color = glm::vec4(1.0f)
+    });
 
     // submit
     cb.end();

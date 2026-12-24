@@ -39,4 +39,25 @@ inline void addToCb(vk::CommandBuffer buffer, const cmd::SetClip& setClip) {
     buffer.setScissor(0, 1, &rect);
 }
 
+template <>
+inline void addToCb(vk::CommandBuffer buffer, const cmd::ClearColor &clear) {
+    vk::ClearColorValue clearColor;
+    clearColor.setFloat32(
+        std::array<float, 4>{
+            clear.color.r,
+            clear.color.g,
+            clear.color.b,
+            clear.color.a,
+        }
+    );
+    vk::ImageSubresourceRange subresourceRange {
+        .aspectMask = vk::ImageAspectFlagBits::eColor,
+        .baseMipLevel = 0,
+        .levelCount = vk::RemainingMipLevels,
+        .baseArrayLayer = 0,
+        .layerCount = vk::RemainingArrayLayers,
+    };
+    buffer.clearColorImage(clear.texture.toVk(), vk::ImageLayout::eGeneral, clearColor, subresourceRange);
+}
+
 }  // namespace okay::rhi::vkimpl
