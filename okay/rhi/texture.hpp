@@ -6,6 +6,7 @@
 #pragma once
 
 #include <okay/rhi/vma.hpp>
+#include <okay/rhi/command_buffer.hpp>
 #include <okay/util/logger.hpp>
 #include <okay/util/result.hpp>
 
@@ -98,11 +99,17 @@ struct TextureDescription {
     std::uint32_t mipLevels{0};
 };
 
+struct TextureTransitionDescription {
+    TextureFormat destFormat{TextureFormat::RGBA8};
+};
+
 class Texture {
    public:
     Texture() {}
     Texture(vk::Device device, VmaAllocator allocator, TextureDescription description);
     Texture(vk::Device device, vk::Image image, TextureDescription description);
+
+    void transition(CommandBuffer &cb, TextureTransitionDescription transition);
 
    private:
     static vk::ImageAspectFlags getAspectMask(TextureFormat format);

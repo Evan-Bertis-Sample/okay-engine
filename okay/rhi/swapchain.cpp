@@ -86,13 +86,12 @@ Option<std::uint32_t> Swapchain::getNextImageIdx(GPUSemaphore semaphore, std::ui
         return Option<std::uint32_t>::none();
     }
     return Option<std::uint32_t>::some(index);
+}
 
-
-    // (probably will be used down the line)
-    // std::vector<vk::Image> images = _vkDevice.getSwapchainImagesKHR(_vkSwapchain);
-    // vk::Image image = images[index];
-
-    // return Texture(_vkDevice, image, _swapchainImageTextureDesc);
+Texture Swapchain::getImage(std::uint32_t idx) {
+    std::vector<vk::Image> images = _vkDevice.getSwapchainImagesKHR(_vkSwapchain);
+    vk::Image image = images[idx];
+    return Texture(_vkDevice, image, _swapchainImageTextureDesc);
 }
 
 void Swapchain::present(vk::Queue queue, GPUSemaphore waitOn, std::uint32_t imagesIndex) {

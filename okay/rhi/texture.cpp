@@ -71,6 +71,33 @@ Texture::Texture(vk::Device device, vk::Image image, TextureDescription descript
     _vkImageViews.push_back(view);
 }
 
+void Texture::transition(CommandBuffer& cb, TextureTransitionDescription transition) {
+    vk::ImageMemoryBarrier2 imageBarrier{
+        // hardcoded masks just to get transition of swapchain color output working
+        // TODO: fix this
+        .srcStageMask = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+        .srcAccessMask = static_cast<vk::AccessFlags2>(0),
+        .dstStageMask = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+        .dstAccessMask =
+            vk::AccessFlagBits2::eColorAttachmentWrite | vk::AccessFlagBits2::eColorAttachmentWrite,
+        .oldLayout = vk::ImageLayout::eUndefined,
+        .newLayout = vk::ImageLayout::eAttachmentOptimal,
+        .image = _vkImage,
+        .subresourceRange{
+            .aspectMask = vk::ImageAspectFlagBits::eColor,
+            .levelCount = 1,
+            .layerCount = 1,
+        },
+    };
+
+    vk::DependencyInfo barrierDependency {
+        .imageMemoryBarrierCount = 1,
+        .pImageMemoryBarriers = &imageBarrier,
+    };
+
+    cb.toVk().pipelineBarrier2(barrierDependency);
+}
+
 vk::ImageAspectFlags Texture::getAspectMask(TextureFormat format) {
     switch (format) {
         case TextureFormat::RGBA8:

@@ -37,7 +37,7 @@ Failable RenderDevice::initialize() {
         .applicationVersion = VK_MAKE_VERSION(1, 0, 0),
         .pEngineName = "okay_engine_vk",
         .engineVersion = VK_MAKE_VERSION(1, 0, 0),
-        .apiVersion = vk::ApiVersion12,
+        .apiVersion = vk::ApiVersion13,
     };
 
     window.initialize();

@@ -89,6 +89,10 @@ void CommandBuffer::submit(
     }
 }
 
+void CommandBuffer::reset() {
+    _vkCmdBuffer.reset();
+}
+
 void CommandBuffer::add(const Command& command) {
     std::visit(
         [&](const auto& cmd) {

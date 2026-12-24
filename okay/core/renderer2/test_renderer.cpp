@@ -87,20 +87,24 @@ void TestRenderer::renderNextFrame() {
     fResources.fence.reset();
 
     // acquire next image
-    Option<std::uint32_t> nextImage = _device.swapchain.getNextImageIdx(fResources.imageAcquiredSemaphore);
-    if (nextImage.isNone()) {
+    Option<std::uint32_t> nextImageIdx = _device.swapchain.getNextImageIdx(fResources.imageAcquiredSemaphore);
+    if (nextImageIdx.isNone()) {
         Engine.logger.error("Failed to acquire next image in the swapchain!");
         return;
     }
 
     // record command buffer
     rhi::CommandBuffer& cb = fResources.commandBuffer;
+    cb.reset();
     cb.begin(_device.getGraphicsQueue());
+
+    rhi::Texture nextImage = _device.swapchain.getImage(nextImageIdx.value());
+    nextImage.transition(cb, {});
+
     cb.add(rhi::cmd::SetViewport{
         .width = static_cast<float>(_device.window.width()),
         .height = static_cast<float>(_device.window.height()),
     });
-
     cb.add(rhi::cmd::SetClip{
         .width = _device.window.width(),
         .height = _device.window.height(),
@@ -116,7 +120,7 @@ void TestRenderer::renderNextFrame() {
         fResources.fence);
 
     // present image
-    _device.swapchain.present(_device.getGraphicsQueue(), fResources.renderCompleteSemaphore, nextImage.value());
+    _device.swapchain.present(_device.getGraphicsQueue(), fResources.renderCompleteSemaphore, nextImageIdx);
 }
 
 }  // namespace okay
