@@ -78,6 +78,7 @@ void TestRenderer::postTick() {}
 void TestRenderer::renderNextFrame() {
     FrameResources& fResources = _frameResources[_frameIndex];
     // wait on fence
+    Engine.logger.debug("waiting on fence!");
     bool success = fResources.fence.waitBlocking();
     if (!success) {
         // Something is wrong
@@ -85,6 +86,7 @@ void TestRenderer::renderNextFrame() {
         return;
     }
     fResources.fence.reset();
+    Engine.logger.debug("acquired frame!");
 
     // acquire next image
     Option<std::uint32_t> nextImageIdx = _device.swapchain.getNextImageIdx(fResources.imageAcquiredSemaphore);
@@ -92,6 +94,8 @@ void TestRenderer::renderNextFrame() {
         Engine.logger.error("Failed to acquire next image in the swapchain!");
         return;
     }
+    Engine.logger.debug("acquired next image!");
+
 
     // record command buffer
     rhi::CommandBuffer& cb = fResources.commandBuffer;
@@ -99,7 +103,10 @@ void TestRenderer::renderNextFrame() {
     cb.begin(_device.getGraphicsQueue());
 
     rhi::Texture nextImage = _device.swapchain.getImage(nextImageIdx.value());
-    nextImage.transition(cb, {});
+    nextImage.transition(cb, {
+        .srcLayout = rhi::TextureLayout::UNDEFINED,
+        .destLayout = rhi::TextureLayout::GENERAL,
+    });
 
     cb.add(rhi::cmd::SetViewport{
         .width = static_cast<float>(_device.window.width()),
@@ -114,6 +121,10 @@ void TestRenderer::renderNextFrame() {
         .color = glm::vec4(1.0f)
     });
 
+    nextImage.transition(cb, {
+       .srcLayout = rhi::TextureLayout::GENERAL,
+       .destLayout = rhi::TextureLayout::PRESENT_SRC
+    });
     // submit
     cb.end();
     cb.submit(
@@ -125,6 +136,8 @@ void TestRenderer::renderNextFrame() {
 
     // present image
     _device.swapchain.present(_device.getGraphicsQueue(), fResources.renderCompleteSemaphore, nextImageIdx);
+
+    Engine.logger.debug("rendered frame!");
 }
 
 }  // namespace okay

@@ -11,6 +11,7 @@
 
 #include <glm/glm.hpp>
 #include <vulkan/vulkan.hpp>
+#include <vulkan/vulkan_core.h>
 
 namespace okay::rhi {
 
@@ -51,6 +52,20 @@ enum class TextureUsage : std::uint32_t {
     INPUT_ATTACHMENT = static_cast<std::uint32_t>(vk::ImageUsageFlagBits::eInputAttachment)
 };
 
+enum class TextureLayout : std::uint32_t {
+    UNDEFINED = static_cast<std::uint32_t>(VK_IMAGE_LAYOUT_UNDEFINED),
+    GENERAL = static_cast<std::uint32_t>(VK_IMAGE_LAYOUT_GENERAL),
+    COLOR_ATTACHMENT_OPTIMAL = static_cast<std::uint32_t>(VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL),
+    DEPTH_STENCIL_ATTACHMENT_OPTIMAL =
+        static_cast<std::uint32_t>(VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL),
+    DEPTH_STENCIL_READ_ONLY_OPTIMAL =
+        static_cast<std::uint32_t>(VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL),
+    SHADER_READ_ONLY_OPTIMAL = static_cast<std::uint32_t>(VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL),
+    TRANSFER_SRC_OPTIMAL = static_cast<std::uint32_t>(VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL),
+    TRANSFER_DST_OPTIMAL = static_cast<std::uint32_t>(VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL),
+    PRESENT_SRC = static_cast<std::uint32_t>(VK_IMAGE_LAYOUT_PRESENT_SRC_KHR)
+};
+
 constexpr TextureUsage operator|(TextureUsage lhs, TextureUsage rhs) noexcept {
     return static_cast<TextureUsage>(static_cast<std::underlying_type<TextureUsage>::type>(lhs) |
                                      static_cast<std::underlying_type<TextureUsage>::type>(rhs));
@@ -83,6 +98,10 @@ struct Convert {
                 return vk::ImageViewType::e2D;
         }
     }
+
+    static inline vk::ImageLayout toVkLayout(TextureLayout layout) {
+        return static_cast<vk::ImageLayout>(layout);
+    }
 };
 
 struct TextureDescription {
@@ -102,6 +121,8 @@ struct TextureDescription {
 
 struct TextureTransitionDescription {
     TextureFormat destFormat{TextureFormat::RGBA8};
+    TextureLayout srcLayout{TextureLayout::UNDEFINED};
+    TextureLayout destLayout{TextureLayout::UNDEFINED};
 };
 
 class Texture {
@@ -110,10 +131,12 @@ class Texture {
     Texture(vk::Device device, VmaAllocator allocator, TextureDescription description);
     Texture(vk::Device device, vk::Image image, TextureDescription description);
 
-    void transition(CommandBuffer &cb, TextureTransitionDescription transition);
+    void transition(CommandBuffer& cb, TextureTransitionDescription transition);
 
     // TODO: remove
-    vk::Image toVk() const { return _vkImage; }
+    vk::Image toVk() const {
+        return _vkImage;
+    }
 
    private:
     static vk::ImageAspectFlags getAspectMask(TextureFormat format);

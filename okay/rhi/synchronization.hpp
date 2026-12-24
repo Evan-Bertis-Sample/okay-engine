@@ -16,7 +16,7 @@ struct SyncTimeouts {
 };
 
 struct FenceDescription {
-    bool initSignaled{false};
+    bool initSignaled{true};
 };
 
 struct Fence {
