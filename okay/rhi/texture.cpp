@@ -80,7 +80,7 @@ void Texture::transition(CommandBuffer& cb, TextureTransitionDescription transit
         .dstStageMask = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
         .dstAccessMask =
             vk::AccessFlagBits2::eColorAttachmentWrite | vk::AccessFlagBits2::eColorAttachmentWrite,
-        .oldLayout = Convert::toVkLayout(transition.srcLayout),
+        .oldLayout = Convert::toVkLayout(_layout),
         .newLayout = Convert::toVkLayout(transition.destLayout),
         .image = _vkImage,
         .subresourceRange{

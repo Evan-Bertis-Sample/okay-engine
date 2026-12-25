@@ -154,7 +154,6 @@ struct TextureDescription {
 
 struct TextureTransitionDescription {
     TextureFormat destFormat{TextureFormat::RGBA8};
-    TextureLayout srcLayout{TextureLayout::UNDEFINED};
     TextureLayout destLayout{TextureLayout::UNDEFINED};
 };
 

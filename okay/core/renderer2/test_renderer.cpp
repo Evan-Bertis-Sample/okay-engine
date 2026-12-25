@@ -112,9 +112,12 @@ void TestRenderer::renderNextFrame() {
     cb.reset();
     cb.begin(_device.getGraphicsQueue());
 
+    _resources.colorHandle->transition(cb, {
+        .destLayout = rhi::TextureLayout::GENERAL
+    });
+
     rhi::Texture nextImage = _device.swapchain.getImage(nextImageIdx.value());
     nextImage.transition(cb, {
-        .srcLayout = rhi::TextureLayout::UNDEFINED,
         .destLayout = rhi::TextureLayout::GENERAL,
     });
 
@@ -128,7 +131,7 @@ void TestRenderer::renderNextFrame() {
     });
     cb.add(rhi::cmd::ClearColor{
         .texture = *_resources.colorHandle,
-        .color = glm::vec4(1.0f)
+        .color = glm::vec4(glm::sin(static_cast<float>(Engine.time->timeSinceStartMs()) / 500.0f))
     });
 
     cb.add(rhi::cmd::Blit {
@@ -137,7 +140,6 @@ void TestRenderer::renderNextFrame() {
     });
 
     nextImage.transition(cb, {
-       .srcLayout = rhi::TextureLayout::GENERAL,
        .destLayout = rhi::TextureLayout::PRESENT_SRC
     });
     // submit
