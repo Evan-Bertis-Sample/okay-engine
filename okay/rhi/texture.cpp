@@ -1,26 +1,28 @@
 #include "texture.hpp"
 
+#include <format>
 #include <okay/rhi/vma.hpp>
 #include <okay/rhi/command_buffer.hpp>
+#include <vulkan/vk_enum_string_helper.h>
 #include <vulkan/vulkan.hpp>
 
 namespace okay::rhi {
 
 Texture::Texture(vk::Device device, VmaAllocator allocator, TextureDescription desc) : _desc(desc) {
     vk::ImageCreateInfo imageCreateInfo{
-        .imageType = static_cast<vk::ImageType>(desc.type),
-        .format = static_cast<vk::Format>(desc.format),
+        .imageType = Convert::toVkType(desc.type),
+        .format = Convert::toVkFormat(desc.format),
         .extent = {.width = desc.width, .height = desc.height, .depth = desc.depth},
         .mipLevels = desc.mipLevels,
+        .arrayLayers = 1,
         .samples = vk::SampleCountFlagBits::e1,
         .tiling = vk::ImageTiling::eOptimal,
-        .usage = vk::ImageUsageFlagBits::eDepthStencilAttachment,
+        .usage = Convert::toVkUsage(desc.usage),
         .initialLayout = vk::ImageLayout::eUndefined,
     };
 
     VmaAllocationCreateInfo allocCreateInfo{
-        .flags = VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT,
-        .usage = VMA_MEMORY_USAGE_AUTO,
+        .usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
     };
 
     VkResult createImageResult = vmaCreateImage(allocator,
@@ -31,14 +33,14 @@ Texture::Texture(vk::Device device, VmaAllocator allocator, TextureDescription d
         nullptr);
 
     if (createImageResult != VK_SUCCESS) {
-        throw std::runtime_error("Unable to create image!");
+        throw std::runtime_error(std::format("vmaCreateImage error: {}", string_VkResult(createImageResult)));
     }
 
     for (std::uint32_t i = 0; i < desc.mipLevels; i++) {
         vk::ImageViewCreateInfo viewCreateInfo{
             .image = _vkImage,
-            .viewType = Convert::toVkType(desc.type),
-            .format = static_cast<vk::Format>(desc.format),
+            .viewType = Convert::toVkViewType(desc.type),
+            .format = Convert::toVkFormat(desc.format),
             .subresourceRange{
                 .aspectMask = Texture::getAspectMask(desc.format),
                 .baseMipLevel = i,
@@ -56,8 +58,8 @@ Texture::Texture(vk::Device device, vk::Image image, TextureDescription descript
     : _vkImage(image), _desc(description) {
     vk::ImageViewCreateInfo viewCreateInfo{
         .image = _vkImage,
-        .viewType = Convert::toVkType(_desc.type),
-        .format = static_cast<vk::Format>(_desc.format),
+        .viewType = Convert::toVkViewType(_desc.type),
+        .format = Convert::toVkFormat(_desc.format),
         .subresourceRange{
             .aspectMask = Texture::getAspectMask(_desc.format),
             .levelCount = 1,
@@ -94,6 +96,7 @@ void Texture::transition(CommandBuffer& cb, TextureTransitionDescription transit
     };
 
     cb.toVk().pipelineBarrier2(barrierDependency);
+    _layout = transition.destLayout;
 }
 
 vk::ImageAspectFlags Texture::getAspectMask(TextureFormat format) {

@@ -15,15 +15,6 @@
 
 namespace okay::rhi {
 
-// clang-format off
-using Command =
-    std::variant<
-        cmd::SetViewport,
-        cmd::SetClip,
-        cmd::ClearColor
-    >;
-//clang-format on
-
 class CommandBuffer {
    public:
     CommandBuffer() {};

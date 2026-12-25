@@ -7,6 +7,7 @@
 
 #include <cstdint>
 #include <glm/glm.hpp>
+#include <okay/util/option.hpp>
 #include <okay/rhi/texture.hpp>
 
 namespace okay::rhi::cmd {
@@ -28,4 +29,27 @@ struct ClearColor {
     glm::vec4 color;
 };
 
+struct Blit {
+  Texture src;
+  Texture dest;
+  glm::vec<3, std::int32_t> srcOffset{0, 0, 0};
+  Option<glm::vec<3, std::uint32_t>> srcSize;
+  glm::vec<3, std::int32_t> destOffset{0, 0, 0};
+  Option<glm::vec<3, std::uint32_t>> destSize;
+};
+
 } // namespace okay::rhi::cmd
+
+namespace okay::rhi {
+
+// clang-format off
+using Command =
+    std::variant<
+        cmd::SetViewport,
+        cmd::SetClip,
+        cmd::ClearColor,
+        cmd::Blit
+    >;
+//clang-format on
+
+} // namespace okay::rhi

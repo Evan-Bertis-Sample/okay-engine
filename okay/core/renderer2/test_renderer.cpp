@@ -30,6 +30,16 @@ void TestRenderer::initialize() {
         .usage = rhi::TextureUsage::DEPTH_STENCIL,
     });
 
+    _resources.colorHandle = _device.createTexture({
+        .format = rhi::TextureFormat::RGBA8,
+        .type = rhi::TextureType::TYPE_2D,
+        // TODO : remove coupling of render resolution to surface resolution
+        .width = _device.window.width(),
+        .height = _device.window.height(),
+        .usage = rhi::TextureUsage::COLOR_ATTACHMENT,
+    });
+
+
     _resources.commandPool = _device.createCommandPool({
         .numBuffers = MAX_FLAMES_IN_FLIGHT,
         .queueFamilyIndex = 0,  // TODO
@@ -117,8 +127,13 @@ void TestRenderer::renderNextFrame() {
         .height = _device.window.height(),
     });
     cb.add(rhi::cmd::ClearColor{
-        .texture = nextImage,
+        .texture = *_resources.colorHandle,
         .color = glm::vec4(1.0f)
+    });
+
+    cb.add(rhi::cmd::Blit {
+        .src = *_resources.colorHandle,
+        .dest = nextImage
     });
 
     nextImage.transition(cb, {

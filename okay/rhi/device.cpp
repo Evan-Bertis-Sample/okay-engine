@@ -1,8 +1,7 @@
 #include "device.hpp"
 
-#include "okay/rhi/command_buffer.hpp"
-#include "okay/rhi/synchronization.hpp"
-#include "vulkan/vulkan.hpp"
+#include <okay/rhi/command_buffer.hpp>
+#include <okay/rhi/synchronization.hpp>
 
 #include <okay/platform/window.hpp>
 #include <okay/rhi/buffer.hpp>
@@ -99,12 +98,15 @@ Failable RenderDevice::initialize() {
     };
     // TODO: check that this device actually supports these features
     vk::PhysicalDeviceVulkan12Features vk12Features{.bufferDeviceAddress = true};
-    vk::PhysicalDeviceVulkan13Features vk13Features{.synchronization2 = true };
-    vk::StructureChain<vk::DeviceCreateInfo, vk::PhysicalDeviceVulkan12Features, vk::PhysicalDeviceVulkan13Features> deviceChain {
-        deviceCreateInfo,
-        vk12Features,
-        vk13Features,
-    };
+    vk::PhysicalDeviceVulkan13Features vk13Features{.synchronization2 = true};
+    vk::StructureChain<vk::DeviceCreateInfo,
+        vk::PhysicalDeviceVulkan12Features,
+        vk::PhysicalDeviceVulkan13Features>
+        deviceChain{
+            deviceCreateInfo,
+            vk12Features,
+            vk13Features,
+        };
     _vkDevice = _vkPhysicalDevice.createDevice(deviceChain.get<vk::DeviceCreateInfo>());
     VULKAN_HPP_DEFAULT_DISPATCHER.init(_vkDevice);
 
@@ -163,7 +165,11 @@ void RenderDevice::shutdown() {
 }
 
 TextureHandle RenderDevice::createTexture(const TextureDescription& desc) {
-    if (desc.width == 0 || desc.height == 0 || desc.height == 0) {
+    if (desc.width == 0 || desc.height == 0 || desc.depth == 0) {
+        logger.error("Failed to create texture! Invalid size ({}, {}, {})!",
+            desc.width,
+            desc.height,
+            desc.depth);
         return TextureHandle::invalidHandle();
     }
 
@@ -171,6 +177,7 @@ TextureHandle RenderDevice::createTexture(const TextureDescription& desc) {
         Texture texture(_vkDevice, _vmaAllocator, desc);
         return _texturePool.emplace(texture);
     } catch (const std::runtime_error& e) {
+        logger.error("Failed to create texture! Error creating handle: {}", e.what());
         return TextureHandle::invalidHandle();
     }
 

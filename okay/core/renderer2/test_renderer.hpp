@@ -39,6 +39,7 @@ class TestRenderer : public System<SystemScope::ENGINE> {
     rhi::RenderDevice _device;
 
     struct RenderResources {
+        rhi::TextureHandle colorHandle;
         rhi::TextureHandle depthHandle;
         rhi::BufferHandle vertexBuffer;
         rhi::CommandPool commandPool;
