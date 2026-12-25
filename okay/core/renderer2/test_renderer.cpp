@@ -39,7 +39,6 @@ void TestRenderer::initialize() {
         .usage = rhi::TextureUsage::COLOR_ATTACHMENT,
     });
 
-
     _resources.commandPool = _device.createCommandPool({
         .numBuffers = MAX_FLAMES_IN_FLIGHT,
         .queueFamilyIndex = 0,  // TODO
@@ -99,27 +98,26 @@ void TestRenderer::renderNextFrame() {
     Engine.logger.debug("acquired frame!");
 
     // acquire next image
-    Option<std::uint32_t> nextImageIdx = _device.swapchain.getNextImageIdx(fResources.imageAcquiredSemaphore);
+    Option<std::uint32_t> nextImageIdx =
+        _device.swapchain.getNextImageIdx(fResources.imageAcquiredSemaphore);
     if (nextImageIdx.isNone()) {
         Engine.logger.error("Failed to acquire next image in the swapchain!");
         return;
     }
     Engine.logger.debug("acquired next image!");
 
-
     // record command buffer
     rhi::CommandBuffer& cb = fResources.commandBuffer;
     cb.reset();
     cb.begin(_device.getGraphicsQueue());
 
-    _resources.colorHandle->transition(cb, {
-        .destLayout = rhi::TextureLayout::GENERAL
-    });
+    _resources.colorHandle->transition(cb, {.destLayout = rhi::TextureLayout::GENERAL});
 
     rhi::Texture nextImage = _device.swapchain.getImage(nextImageIdx.value());
-    nextImage.transition(cb, {
-        .destLayout = rhi::TextureLayout::GENERAL,
-    });
+    nextImage.transition(cb,
+        {
+            .destLayout = rhi::TextureLayout::GENERAL,
+        });
 
     cb.add(rhi::cmd::SetViewport{
         .width = static_cast<float>(_device.window.width()),
@@ -129,19 +127,13 @@ void TestRenderer::renderNextFrame() {
         .width = _device.window.width(),
         .height = _device.window.height(),
     });
-    cb.add(rhi::cmd::ClearColor{
-        .texture = *_resources.colorHandle,
-        .color = glm::vec4(glm::sin(static_cast<float>(Engine.time->timeSinceStartMs()) / 500.0f))
-    });
+    cb.add(rhi::cmd::ClearColor{.texture = *_resources.colorHandle,
+        .color =
+            glm::vec4(glm::sin(static_cast<float>(Engine.time->timeSinceStartMs()) / 500.0f))});
 
-    cb.add(rhi::cmd::Blit {
-        .src = *_resources.colorHandle,
-        .dest = nextImage
-    });
+    cb.add(rhi::cmd::Blit{.src = *_resources.colorHandle, .dest = nextImage});
 
-    nextImage.transition(cb, {
-       .destLayout = rhi::TextureLayout::PRESENT_SRC
-    });
+    nextImage.transition(cb, {.destLayout = rhi::TextureLayout::PRESENT_SRC});
     // submit
     cb.end();
     cb.submit(
@@ -152,7 +144,8 @@ void TestRenderer::renderNextFrame() {
         fResources.fence);
 
     // present image
-    _device.swapchain.present(_device.getGraphicsQueue(), fResources.renderCompleteSemaphore, nextImageIdx.value());
+    _device.swapchain.present(
+        _device.getGraphicsQueue(), fResources.renderCompleteSemaphore, nextImageIdx.value());
 
     Engine.logger.debug("rendered frame!");
 }

@@ -5,10 +5,9 @@
 
 #pragma once
 
-#include "vulkan/vulkan.hpp"
-
 #include <okay/rhi/command_buffer.hpp>
 #include <okay/rhi/commands.hpp>
+#include <okay/rhi/vulkan/vk_convert.hpp>
 #include <okay/util/type.hpp>
 
 #include <vulkan/vulkan.hpp>

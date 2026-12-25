@@ -1,8 +1,8 @@
 #include "swapchain.hpp"
 
-#include "okay/rhi/synchronization.hpp"
-#include "okay/rhi/texture.hpp"
-#include "vulkan/vulkan.hpp"
+#include <okay/rhi/synchronization.hpp>
+#include <okay/rhi/texture.hpp>
+#include <okay/rhi/vulkan/vk_convert.hpp>
 
 #include <limits>
 #include <vulkan/vk_enum_string_helper.h>
@@ -56,7 +56,8 @@ Failable Swapchain::initialize(
         .imageColorSpace = format.value().colorSpace,
         .imageExtent = swapchainExtent,
         .imageArrayLayers = 1,
-        .imageUsage = vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eTransferDst,
+        .imageUsage =
+            vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eTransferDst,
         .preTransform = transformFlags.value(),
         .compositeAlpha = vk::CompositeAlphaFlagBitsKHR::eOpaque,
         .presentMode = present.value(),
@@ -81,7 +82,8 @@ void Swapchain::shutdown(vk::Device device) {
 
 Option<std::uint32_t> Swapchain::getNextImageIdx(GPUSemaphore semaphore, std::uint64_t timeout) {
     uint32_t index = 0;
-    vk::Result result = _vkDevice.acquireNextImageKHR(_vkSwapchain, timeout, semaphore.toVk(), {}, &index);
+    vk::Result result =
+        _vkDevice.acquireNextImageKHR(_vkSwapchain, timeout, semaphore.toVk(), {}, &index);
     if (result != vk::Result::eSuccess) {
         return Option<std::uint32_t>::none();
     }
@@ -96,12 +98,12 @@ Texture Swapchain::getImage(std::uint32_t idx) {
 
 void Swapchain::present(vk::Queue queue, GPUSemaphore waitOn, std::uint32_t imagesIndex) {
     vk::Semaphore sem = waitOn.toVk();
-    vk::PresentInfoKHR presentInfo {
-      .waitSemaphoreCount = 1,
-      .pWaitSemaphores = &sem,
-      .swapchainCount = 1,
-      .pSwapchains = &_vkSwapchain,
-      .pImageIndices = &imagesIndex,
+    vk::PresentInfoKHR presentInfo{
+        .waitSemaphoreCount = 1,
+        .pWaitSemaphores = &sem,
+        .swapchainCount = 1,
+        .pSwapchains = &_vkSwapchain,
+        .pImageIndices = &imagesIndex,
     };
     queue.presentKHR(presentInfo);
 }

@@ -27,7 +27,9 @@ struct Fence {
     void reset();
 
     // TODO: remove vk
-    vk::Fence toVk() const { return _vkFence; }
+    vk::Fence toVk() const {
+        return _vkFence;
+    }
 
    private:
     vk::Fence _vkFence;

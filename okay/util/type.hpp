@@ -7,8 +7,8 @@
 
 #include <string_view>
 #include <tuple>
-#include <variant>
 #include <type_traits>
+#include <variant>
 
 namespace okay {
 struct NoneType {};
@@ -48,8 +48,8 @@ template <typename T, typename Variant>
 struct IsVariantMember : std::false_type {};
 
 template <typename T, typename... Ts>
-struct IsVariantMember<T, std::variant<Ts...>> :
-    std::bool_constant<(std::same_as<T, Ts> || ...)> {};
+struct IsVariantMember<T, std::variant<Ts...>> : std::bool_constant<(std::same_as<T, Ts> || ...)> {
+};
 
 template <typename T, typename Variant>
 concept VariantMember = IsVariantMember<T, Variant>::value;

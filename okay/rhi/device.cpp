@@ -1,11 +1,10 @@
 #include "device.hpp"
 
-#include <okay/rhi/command_buffer.hpp>
-#include <okay/rhi/synchronization.hpp>
-
 #include <okay/platform/window.hpp>
 #include <okay/rhi/buffer.hpp>
+#include <okay/rhi/command_buffer.hpp>
 #include <okay/rhi/swapchain.hpp>
+#include <okay/rhi/synchronization.hpp>
 #include <okay/rhi/texture.hpp>
 #include <okay/rhi/vma.hpp>
 #include <okay/util/result.hpp>

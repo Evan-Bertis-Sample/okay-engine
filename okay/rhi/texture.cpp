@@ -1,8 +1,10 @@
 #include "texture.hpp"
 
-#include <format>
-#include <okay/rhi/vma.hpp>
 #include <okay/rhi/command_buffer.hpp>
+#include <okay/rhi/vma.hpp>
+#include <okay/rhi/vulkan/vk_convert.hpp>
+
+#include <format>
 #include <vulkan/vk_enum_string_helper.h>
 #include <vulkan/vulkan.hpp>
 
@@ -33,7 +35,8 @@ Texture::Texture(vk::Device device, VmaAllocator allocator, TextureDescription d
         nullptr);
 
     if (createImageResult != VK_SUCCESS) {
-        throw std::runtime_error(std::format("vmaCreateImage error: {}", string_VkResult(createImageResult)));
+        throw std::runtime_error(
+            std::format("vmaCreateImage error: {}", string_VkResult(createImageResult)));
     }
 
     for (std::uint32_t i = 0; i < desc.mipLevels; i++) {
@@ -90,7 +93,7 @@ void Texture::transition(CommandBuffer& cb, TextureTransitionDescription transit
         },
     };
 
-    vk::DependencyInfo barrierDependency {
+    vk::DependencyInfo barrierDependency{
         .imageMemoryBarrierCount = 1,
         .pImageMemoryBarriers = &imageBarrier,
     };
