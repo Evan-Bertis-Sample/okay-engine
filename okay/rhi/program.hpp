@@ -10,8 +10,15 @@
 
 namespace okay::rhi {
 
+struct ProgramDescription {
+  std::span<uint8_t> binary;
+};
+
 class Program {
    public:
+    Program();
+    Program(vk::Device device, ProgramDescription desc);
+
     vk::ShaderModule toVk() const {
         return _vkModule;
     }
@@ -29,9 +36,9 @@ enum class ShaderStage : std::uint8_t {
 
 class Shader {
    public:
-    ShaderStage stage;
+    std::string name{"Program"};
+    ShaderStage stage{ShaderStage::VERTEX};
     Program program;
-    std::string name;
 };
 
 }  // namespace okay::rhi

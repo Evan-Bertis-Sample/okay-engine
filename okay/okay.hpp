@@ -14,6 +14,7 @@
 
 // okay/core/asset/generic
 #include <okay/core/asset/generic/font_loader.hpp>
+#include <okay/core/asset/generic/program_loader.hpp>
 #include <okay/core/asset/generic/shader_loader.hpp>
 #include <okay/core/asset/generic/texture_loader.hpp>
 

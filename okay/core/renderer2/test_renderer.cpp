@@ -1,5 +1,6 @@
 #include "test_renderer.hpp"
 
+#include "okay/core/asset/generic/program_loader.hpp"
 #include "okay/rhi/commands.hpp"
 
 #include <okay/core/asset/asset_util.hpp>
@@ -68,7 +69,12 @@ void TestRenderer::initialize() {
         };
     }
 
-    _graphicsPipeline = _device.createGraphicsPipeline({});
+    std::vector<rhi::Shader> stages{
+        load::engineProgram("shaders/vkguide", {.device = &_device, .stage = rhi::ShaderStage::VERTEX}),
+        load::engineProgram("shaders/vkguide", {.device = &_device, .stage = rhi::ShaderStage::FRAGMENT}),
+    };
+
+    _graphicsPipeline = _device.createGraphicsPipeline({.stages = stages});
 }
 
 void TestRenderer::tick() {

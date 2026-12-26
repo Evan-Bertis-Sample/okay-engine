@@ -38,6 +38,7 @@ class RenderDevice {
     // TODO: move window to renderer
     Window window;
 
+    RenderDevice() : window({}) {}
     RenderDevice(const RenderDeviceConfig& config)
         : config(config), window(config.windowConfig), swapchain() {}
 
@@ -50,6 +51,7 @@ class RenderDevice {
     BufferHandle createBuffer(const BufferDescription& desc);
     CommandPool createCommandPool(const CommandPoolDescription& desc);
     GraphicsPipeline createGraphicsPipeline(const GraphicsPipelineDescription &desc);
+    Program createProgram(const ProgramDescription &desc);
 
     // TODO: create a higher-level synchronization primitive in the vein of other RHIs
     Fence createFence(const FenceDescription& desc = {});

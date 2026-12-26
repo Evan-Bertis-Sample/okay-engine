@@ -221,4 +221,8 @@ GraphicsPipeline RenderDevice::createGraphicsPipeline(const GraphicsPipelineDesc
     return GraphicsPipeline(_vkDevice, desc);
 }
 
+Program RenderDevice::createProgram(const ProgramDescription &desc) {
+    return Program(_vkDevice, desc);
+}
+
 }  // namespace okay::rhi
