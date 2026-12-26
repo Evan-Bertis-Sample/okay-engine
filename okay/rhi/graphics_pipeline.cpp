@@ -1,12 +1,17 @@
 #include "graphics_pipeline.hpp"
 
+#include "vulkan/vulkan.hpp"
+
 #include <okay/rhi/vulkan/vk_convert.hpp>
 
+#include <algorithm>
+#include <stdexcept>
 #include <vulkan/vulkan.hpp>
 
 namespace okay::rhi {
 
-GraphicsPipeline::GraphicsPipeline(const GraphicsPipelineDescription& desc) : _desc(desc) {
+GraphicsPipeline::GraphicsPipeline(vk::Device device, const GraphicsPipelineDescription& desc)
+    : _desc(desc) {
     vk::PipelineInputAssemblyStateCreateInfo inputAssembly{
         .topology = Convert::toVkPrimitive(desc.rasterizer.primitiveKind()),
     };
@@ -92,7 +97,6 @@ GraphicsPipeline::GraphicsPipeline(const GraphicsPipelineDescription& desc) : _d
         .maxDepthBounds = desc.depthTest.maxDepthBounds,
     };
 
-    // TODO: Describe rendering attachment formats in GraphicsPipelineDescription
     vk::Format colorFormat = Convert::toVkFormat(desc.colorFormat);
     vk::Format depthStencilFormat = Convert::toVkFormat(desc.depthStencilFormat);
 
@@ -105,6 +109,57 @@ GraphicsPipeline::GraphicsPipeline(const GraphicsPipelineDescription& desc) : _d
         .stencilAttachmentFormat =
             desc.stencilTest.enableStencilTest ? depthStencilFormat : vk::Format::eUndefined,
     };
+
+    auto dynamicStates = std::to_array<vk::DynamicState>({
+        vk::DynamicState::eScissorWithCount,
+        vk::DynamicState::eViewportWithCount,
+    });
+
+    vk::PipelineDynamicStateCreateInfo dynamic{
+        .dynamicStateCount = static_cast<std::uint32_t>(dynamicStates.size()),
+        .pDynamicStates = dynamicStates.data(),
+    };
+
+    std::vector<vk::PipelineShaderStageCreateInfo> stages;
+    stages.reserve(desc.stages.size());
+
+    std::transform(desc.stages.begin(),
+        desc.stages.end(),
+        std::back_inserter(stages),
+        [](const Shader& stage) -> vk::PipelineShaderStageCreateInfo {
+            return {
+                .flags = {}, // TODO: I don't know what these options do lol
+                .stage = Convert::toVkShaderStage(stage.stage),
+                .module = stage.program.toVk(),
+                .pName = stage.name.c_str(),
+            };
+        });
+
+    vk::GraphicsPipelineCreateInfo gpCreateInfo{
+        .flags = {},  // TODO
+        .stageCount = static_cast<std::uint32_t>(desc.stages.size()),
+        .pStages = stages.data(),
+        .pVertexInputState = {},
+        .pInputAssemblyState = &inputAssembly,
+        .pTessellationState = {}, // no support for tesselation for now...
+        .pViewportState = {},  // viewport is dynamic, no need to pass this in
+        .pRasterizationState = &rasterizer,
+        .pMultisampleState = &multiSampling,
+        .pDepthStencilState = &depthStencil,
+        .pColorBlendState = &colorBlendState,
+        .pDynamicState = &dynamic,
+        .layout = layout,
+        .renderPass = {},          // TODO
+        .basePipelineHandle = {},  // TODO
+        .basePipelineIndex = {},   // TODO
+    };
+
+    auto res = device.createGraphicsPipelines(VK_NULL_HANDLE, gpCreateInfo);
+    if (!res.has_value()) {
+        throw std::runtime_error("Unable to create graphics pipeline!");
+    }
+
+    _vkPipeline = res.value[0];
 }
 
 }  // namespace okay::rhi

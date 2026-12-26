@@ -1,4 +1,6 @@
 #include "device.hpp"
+#include "okay/rhi/graphics_pipeline.hpp"
+#include "vulkan/vulkan.hpp"
 
 #include <okay/platform/window.hpp>
 #include <okay/rhi/buffer.hpp>
@@ -20,6 +22,7 @@ static std::vector<const char*> VK_LAYERS = {"VK_LAYER_KHRONOS_validation"};
 static std::vector<const char*> VK_DEVICE_EXTENSIONS = {
     VK_KHR_SWAPCHAIN_EXTENSION_NAME,
     VK_KHR_SYNCHRONIZATION_2_EXTENSION_NAME,
+    VK_EXT_EXTENDED_DYNAMIC_STATE_3_EXTENSION_NAME
 };
 
 Failable RenderDevice::initialize() {
@@ -95,14 +98,18 @@ Failable RenderDevice::initialize() {
         .enabledExtensionCount = static_cast<std::uint32_t>(VK_DEVICE_EXTENSIONS.size()),
         .ppEnabledExtensionNames = VK_DEVICE_EXTENSIONS.data(),
     };
+
     // TODO: check that this device actually supports these features
+    vk::PhysicalDeviceExtendedDynamicState3FeaturesEXT eds3Features{};
     vk::PhysicalDeviceVulkan12Features vk12Features{.bufferDeviceAddress = true};
     vk::PhysicalDeviceVulkan13Features vk13Features{.synchronization2 = true};
     vk::StructureChain<vk::DeviceCreateInfo,
+        vk::PhysicalDeviceExtendedDynamicState3FeaturesEXT,
         vk::PhysicalDeviceVulkan12Features,
         vk::PhysicalDeviceVulkan13Features>
         deviceChain{
             deviceCreateInfo,
+            eds3Features,
             vk12Features,
             vk13Features,
         };
@@ -208,6 +215,10 @@ Fence RenderDevice::createFence(const FenceDescription& desc) {
 
 GPUSemaphore RenderDevice::createSemaphore(const GPUSemaphoreDescription& desc) {
     return GPUSemaphore(_vkDevice, desc);
+}
+
+GraphicsPipeline RenderDevice::createGraphicsPipeline(const GraphicsPipelineDescription& desc) {
+    return GraphicsPipeline(_vkDevice, desc);
 }
 
 }  // namespace okay::rhi

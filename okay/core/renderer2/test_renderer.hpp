@@ -8,6 +8,7 @@
 // Test renderer for the development of renderer v2
 // directly accesses RHI for now
 
+#include <okay/rhi/graphics_pipeline.hpp>
 #include <okay/core/engine/system.hpp>
 #include <okay/platform/window.hpp>
 #include <okay/rhi/command_buffer.hpp>
@@ -37,6 +38,7 @@ class TestRenderer : public System<SystemScope::ENGINE> {
 
     TestRendererSettings _settings;
     rhi::RenderDevice _device;
+    rhi::GraphicsPipeline _graphicsPipeline;
 
     struct RenderResources {
         rhi::TextureHandle colorHandle;

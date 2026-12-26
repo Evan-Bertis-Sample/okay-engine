@@ -67,6 +67,8 @@ void TestRenderer::initialize() {
             .renderCompleteSemaphore = _device.createSemaphore(),
         };
     }
+
+    _graphicsPipeline = _device.createGraphicsPipeline({});
 }
 
 void TestRenderer::tick() {

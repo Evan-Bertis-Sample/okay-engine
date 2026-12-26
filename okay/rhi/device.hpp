@@ -10,6 +10,7 @@
 #include <okay/rhi/command_buffer.hpp>
 #include <okay/rhi/swapchain.hpp>
 #include <okay/rhi/synchronization.hpp>
+#include <okay/rhi/graphics_pipeline.hpp>
 #include <okay/rhi/texture.hpp>
 #include <okay/rhi/vma.hpp>
 #include <okay/util/logger.hpp>
@@ -48,6 +49,7 @@ class RenderDevice {
     TextureHandle createTexture(const TextureDescription& desc);
     BufferHandle createBuffer(const BufferDescription& desc);
     CommandPool createCommandPool(const CommandPoolDescription& desc);
+    GraphicsPipeline createGraphicsPipeline(const GraphicsPipelineDescription &desc);
 
     // TODO: create a higher-level synchronization primitive in the vein of other RHIs
     Fence createFence(const FenceDescription& desc = {});

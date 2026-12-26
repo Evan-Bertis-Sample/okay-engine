@@ -9,7 +9,7 @@
 
 #include <okay/rhi/graphics_pipeline.hpp>
 #include <okay/rhi/texture.hpp>
-
+#include <okay/rhi/program.hpp>
 #include <vulkan/vulkan.hpp>
 
 namespace okay::rhi {
@@ -124,6 +124,10 @@ struct Convert {
 
     static inline vk::LogicOp toVkLogicOp(LogicOp op) {
         return static_cast<vk::LogicOp>(op);
+    }
+
+    static inline vk::ShaderStageFlagBits toVkShaderStage(ShaderStage stage) {
+        return static_cast<vk::ShaderStageFlagBits>(stage);
     }
 };
 

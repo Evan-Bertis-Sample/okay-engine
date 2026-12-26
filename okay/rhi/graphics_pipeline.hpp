@@ -11,6 +11,7 @@
 #include <vulkan/vulkan_core.h>
 
 #include <okay/rhi/texture.hpp>
+#include <okay/rhi/program.hpp>
 
 namespace okay::rhi {
 
@@ -242,14 +243,20 @@ struct GraphicsPipelineDescription {
 
     TextureFormat colorFormat{TextureFormat::RGBA8_UNORM};
     TextureFormat depthStencilFormat{TextureFormat::D24_UNORM_S8_UINT};
+
+    std::vector<Shader> stages;
 };
 
 class GraphicsPipeline {
    public:
-    GraphicsPipeline(const GraphicsPipelineDescription& desc);
+    GraphicsPipeline() {}
+    GraphicsPipeline(vk::Device device, const GraphicsPipelineDescription& desc);
+
+    vk::Pipeline toVk() const { return _vkPipeline; }
 
    private:
     GraphicsPipelineDescription _desc;
+    vk::Pipeline _vkPipeline;
 };
 
 }  // namespace okay::rhi
