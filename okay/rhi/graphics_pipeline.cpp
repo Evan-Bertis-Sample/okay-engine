@@ -7,8 +7,35 @@
 namespace okay::rhi {
 
 GraphicsPipeline::GraphicsPipeline(const GraphicsPipelineDescription& desc) : _desc(desc) {
-    vk::PipelineInputAssemblyStateCreateInfo gpInputCreateInfo{
-        .topology = Convert::toVkPrimitive(desc.primitiveKind)};
+    vk::PipelineInputAssemblyStateCreateInfo inputAssembly{
+        .topology = Convert::toVkPrimitive(desc.rasterizer.primitiveKind()),
+        // TODO: look into what this does?
+        .primitiveRestartEnable = false
+    };
+
+    vk::PipelineRasterizationStateCreateInfo rasterizer {
+
+    };
+
+    vk::PipelineColorBlendAttachmentState colorBlend {
+
+    };
+
+    vk::PipelineMultisampleStateCreateInfo multiSampling {
+
+    };
+
+    vk::PipelineLayout layout {
+
+    };
+
+    vk::PipelineDepthStencilStateCreateInfo depthStencil {
+
+    };
+
+    vk::PipelineRenderingCreateInfo renderInfo {
+
+    };
 
     // vk::GraphicsPipelineCreateInfo gpCreateInfo {
     //     .inputAssem

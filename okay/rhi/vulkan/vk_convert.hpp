@@ -82,6 +82,45 @@ struct Convert {
             .z = extent.z,
         };
     }
+
+    static inline vk::CullModeFlags toVkCullMode(CullMode mode) {
+        return static_cast<vk::CullModeFlagBits>(mode);
+    }
+
+    static inline vk::PolygonMode toVkPolygonMode(PolygonMode mode) {
+        return static_cast<vk::PolygonMode>(mode);
+    }
+
+    static inline vk::FrontFace toVkFrontFace(Winding winding) {
+        return static_cast<vk::FrontFace>(winding);
+    }
+
+    static inline vk::CompareOp toVkCompareOp(CompareOp op) {
+        return static_cast<vk::CompareOp>(op);
+    }
+
+    static inline vk::BlendFactor toVkBlendFactor(BlendFactor factor) {
+        return static_cast<vk::BlendFactor>(factor);
+    }
+
+    static inline vk::BlendOp toVkBlendOp(BlendOp op) {
+        return static_cast<vk::BlendOp>(op);
+    }
+
+    static inline vk::ColorComponentFlags toVkColorComponentMask(ColorComponentMask mask) {
+        vk::ColorComponentFlags flags{};
+
+        if (mask.r) flags |= vk::ColorComponentFlagBits::eR;
+        if (mask.g) flags |= vk::ColorComponentFlagBits::eG;
+        if (mask.b) flags |= vk::ColorComponentFlagBits::eB;
+        if (mask.a) flags |= vk::ColorComponentFlagBits::eA;
+
+        return flags;
+    }
+
+    static inline vk::SampleCountFlagBits toVkSampleCount(MultiSampleCount count) {
+        return static_cast<vk::SampleCountFlagBits>(count);
+    }
 };
 
 }  // namespace okay::rhi

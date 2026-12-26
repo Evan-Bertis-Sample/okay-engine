@@ -127,9 +127,10 @@ void TestRenderer::renderNextFrame() {
         .width = _device.window.width(),
         .height = _device.window.height(),
     });
-    cb.add(rhi::cmd::ClearColor{.texture = *_resources.colorHandle,
-        .color =
-            glm::vec4(glm::sin(static_cast<float>(Engine.time->timeSinceStartMs()) / 500.0f))});
+    cb.add(rhi::cmd::ClearColor{
+        .texture = *_resources.colorHandle,
+        .color = glm::vec4(glm::sin(static_cast<float>(Engine.time->timeSinceStartMs()) / 500.0f)),
+    });
 
     cb.add(rhi::cmd::Blit{.src = *_resources.colorHandle, .dest = nextImage});
 
