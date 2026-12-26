@@ -121,6 +121,10 @@ struct Convert {
     static inline vk::SampleCountFlagBits toVkSampleCount(MultiSampleCount count) {
         return static_cast<vk::SampleCountFlagBits>(count);
     }
+
+    static inline vk::LogicOp toVkLogicOp(LogicOp op) {
+        return static_cast<vk::LogicOp>(op);
+    }
 };
 
 }  // namespace okay::rhi

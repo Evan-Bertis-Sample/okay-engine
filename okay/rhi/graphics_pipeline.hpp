@@ -10,6 +10,8 @@
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_core.h>
 
+#include <okay/rhi/texture.hpp>
+
 namespace okay::rhi {
 
 // Rasterizer options
@@ -105,6 +107,7 @@ struct RasterizerConfig {
 
 struct DepthBias {
     bool enableBias{false};
+    bool enableClamp{false};
     float constantFactor{1.0f};
     float biasClamp{1.0f};
     float slopeFactor{1.0f};
@@ -134,10 +137,12 @@ struct DepthTestConfig {
 // TODO: do this
 
 struct StencilTestConfig {
-  bool enableStencilTest{false};
+    bool enableStencilTest{false};
 };
 
 // Color blend options
+
+// TODO: I realized that I accidently ported over VkPopelineColorBlendAttachmentState
 
 enum class BlendFactor : std::uint8_t {
     ZERO = static_cast<std::uint8_t>(VK_BLEND_FACTOR_ZERO),
@@ -169,6 +174,25 @@ enum class BlendOp : std::uint8_t {
     MAX = static_cast<std::uint8_t>(VK_BLEND_OP_MAX),
 };
 
+enum class LogicOp : std::uint8_t {
+    CLEAR = static_cast<std::uint8_t>(VK_LOGIC_OP_CLEAR),
+    AND = static_cast<std::uint8_t>(VK_LOGIC_OP_AND),
+    AND_REVERSE = static_cast<std::uint8_t>(VK_LOGIC_OP_AND_REVERSE),
+    COPY = static_cast<std::uint8_t>(VK_LOGIC_OP_COPY),
+    AND_INVERTED = static_cast<std::uint8_t>(VK_LOGIC_OP_AND_INVERTED),
+    NO_OP = static_cast<std::uint8_t>(VK_LOGIC_OP_NO_OP),
+    XOR = static_cast<std::uint8_t>(VK_LOGIC_OP_XOR),
+    OR = static_cast<std::uint8_t>(VK_LOGIC_OP_OR),
+    NOR = static_cast<std::uint8_t>(VK_LOGIC_OP_NOR),
+    EQUIVALENT = static_cast<std::uint8_t>(VK_LOGIC_OP_EQUIVALENT),
+    INVERT = static_cast<std::uint8_t>(VK_LOGIC_OP_INVERT),
+    OR_REVERSE = static_cast<std::uint8_t>(VK_LOGIC_OP_OR_REVERSE),
+    COPY_INVERTED = static_cast<std::uint8_t>(VK_LOGIC_OP_COPY_INVERTED),
+    OR_INVERTED = static_cast<std::uint8_t>(VK_LOGIC_OP_OR_INVERTED),
+    NAND = static_cast<std::uint8_t>(VK_LOGIC_OP_NAND),
+    SET = static_cast<std::uint8_t>(VK_LOGIC_OP_SET),
+};
+
 struct ColorComponentMask {
     bool r : 1 {true};
     bool g : 1 {true};
@@ -177,12 +201,16 @@ struct ColorComponentMask {
 };
 
 struct ColorBlendConfig {
-  BlendFactor srcColorBlend{BlendFactor::ZERO};
-  BlendFactor destColorBlend{BlendFactor::ZERO};
-  BlendOp blendOp{BlendOp::ADD};
-  BlendFactor srcAlphaBlend{BlendFactor::ZERO};
-  BlendFactor destAlphaBlend{BlendFactor::ZERO};
-  ColorComponentMask mask{};
+    bool enableBlending{false};
+    BlendFactor srcColorBlend{BlendFactor::ZERO};
+    BlendFactor destColorBlend{BlendFactor::ZERO};
+    BlendOp blendOp{BlendOp::ADD};
+    BlendFactor srcAlphaBlend{BlendFactor::ZERO};
+    BlendFactor destAlphaBlend{BlendFactor::ZERO};
+    BlendOp alphaBlendOp{BlendOp::ADD};
+    ColorComponentMask mask{};
+    bool enableLogicOp;
+    LogicOp logicOp{LogicOp::COPY};
 };
 
 // Multisample options
@@ -202,7 +230,6 @@ struct MultiSampleConfig {
     MultiSampleCount count{MultiSampleCount::COUNT_1};
 };
 
-
 // Graphics pipeline
 
 struct GraphicsPipelineDescription {
@@ -212,8 +239,10 @@ struct GraphicsPipelineDescription {
     StencilTestConfig stencilTest;
     MultiSampleConfig multiSample;
     ColorBlendConfig blend;
-};
 
+    TextureFormat colorFormat{TextureFormat::RGBA8_UNORM};
+    TextureFormat depthStencilFormat{TextureFormat::D24_UNORM_S8_UINT};
+};
 
 class GraphicsPipeline {
    public:
