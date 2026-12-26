@@ -15,9 +15,12 @@ struct SpvShaderLoadOptions {
   rhi::RenderDevice *device;
   rhi::ShaderStage stage;
 
-  bool operator==(const SpvShaderLoadOptions& other) const = default;
+  bool operator==(const SpvShaderLoadOptions& other) const {
+      return device == other.device && stage == other.stage;
+  };
+
   bool operator<(const SpvShaderLoadOptions& other) const {
-      return device < other.device && stage < other.stage;
+      return stage < other.stage || device < other.device;
   }
 };
 
@@ -63,7 +66,8 @@ struct AssetLoader<rhi::Shader, SpvShaderLoadOptions> {
         });
 
         rhi::Shader res{
-            .name = path.c_str(),
+            // TODO: allow entry points to be overridable
+            .name = "main",
             .stage = options.stage,
             .program = program,
         };

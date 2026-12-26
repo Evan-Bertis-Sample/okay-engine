@@ -29,8 +29,8 @@ class Program {
 
 enum class ShaderStage : std::uint8_t {
     VERTEX = static_cast<std::uint8_t>(VK_SHADER_STAGE_VERTEX_BIT),
-    GEOMETRY = static_cast<std::uint8_t>(VK_SHADER_STAGE_GEOMETRY_BIT),
     FRAGMENT = static_cast<std::uint8_t>(VK_SHADER_STAGE_FRAGMENT_BIT),
+    GEOMETRY = static_cast<std::uint8_t>(VK_SHADER_STAGE_GEOMETRY_BIT),
     COMPUTE = static_cast<std::uint8_t>(VK_SHADER_STAGE_COMPUTE_BIT),
 };
 

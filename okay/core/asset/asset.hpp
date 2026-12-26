@@ -118,7 +118,7 @@ class CachedAssetStore
         };
 
         if (_cache.contains(key)) {
-            // Engine.logger.debug("Found cached asset for {}", path.string());
+            Engine.logger.debug("Found cached asset for {}", path.string());
             return Option<Asset<T>>::some(_cache[key].asset);
         }
 
