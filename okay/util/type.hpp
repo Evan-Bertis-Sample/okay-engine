@@ -7,6 +7,8 @@
 
 #include <string_view>
 #include <tuple>
+#include <type_traits>
+#include <variant>
 
 namespace okay {
 struct NoneType {};
@@ -41,5 +43,15 @@ static void tupleForEach(Tuple&& t, Fn&& fn) {
     constexpr std::size_t N = std::tuple_size_v<std::remove_reference_t<Tuple>>;
     tupleForEachImpl(std::forward<Tuple>(t), std::forward<Fn>(fn), std::make_index_sequence<N>{});
 }
+
+template <typename T, typename Variant>
+struct IsVariantMember : std::false_type {};
+
+template <typename T, typename... Ts>
+struct IsVariantMember<T, std::variant<Ts...>> : std::bool_constant<(std::same_as<T, Ts> || ...)> {
+};
+
+template <typename T, typename Variant>
+concept VariantMember = IsVariantMember<T, Variant>::value;
 
 };  // namespace okay

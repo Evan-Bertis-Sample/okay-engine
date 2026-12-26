@@ -55,8 +55,7 @@ class ECS : public EntityComponentStore, public System<SystemScope::GAME> {
         }
 
         value_type operator*() const {
-            ObjectPoolHandle handle{_index, _ecs->_entityMetas.generationAt(_index)};
-            ECSEntity entity{_ecs, handle};
+            ECSEntity entity{_ecs, _ecs->_entityMetas.handleAt(_index)};
             return Query::createItem(std::move(entity), *_ecs);
         }
 

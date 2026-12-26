@@ -184,8 +184,9 @@ struct alignas(16) Light {
 };
 
 class RenderWorld;
+struct RenderItem;
 
-using RenderItemHandle = ObjectPoolHandle;
+using RenderItemHandle = ObjectPool<RenderItem>::ObjectPoolHandle;
 
 struct RenderItem {
     MaterialHandle material;

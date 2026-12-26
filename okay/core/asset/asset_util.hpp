@@ -7,12 +7,14 @@
 
 #include <okay/core/asset/asset.hpp>
 #include <okay/core/asset/generic/font_loader.hpp>
+#include <okay/core/asset/generic/program_loader.hpp>
 #include <okay/core/asset/generic/shader_loader.hpp>
 #include <okay/core/asset/generic/texture_loader.hpp>
 #include <okay/core/asset/mesh/mesh_loader.hpp>
 #include <okay/core/engine/engine.hpp>
 #include <okay/core/renderer/mesh.hpp>
 #include <okay/core/ui/font.hpp>
+#include <okay/rhi/program.hpp>
 
 #include <filesystem>
 #include <typeinfo>
@@ -77,6 +79,12 @@ inline Shader shader(
     return asset<Shader>(path, assetManager);
 }
 
+inline rhi::Shader program(const std::filesystem::path& path,
+    SpvShaderLoadOptions options = {},
+    ResourceParameter<AssetManager> assetManager = nullptr) {
+    return asset<rhi::Shader>(path, assetManager, options);
+}
+
 inline Texture texture(const std::filesystem::path& path,
     ResourceParameter<AssetManager> assetManager = nullptr,
     TextureLoadSettings settings = {}) {
@@ -97,6 +105,12 @@ inline FontManager::FontHandle engineFont(const std::filesystem::path& path,
 inline Shader engineShader(
     const std::filesystem::path& path, ResourceParameter<AssetManager> assetManager = nullptr) {
     return engine<Shader>(path, assetManager);
+}
+
+inline rhi::Shader engineShader(const std::filesystem::path& path,
+    SpvShaderLoadOptions options = {},
+    ResourceParameter<AssetManager> assetManager = nullptr) {
+    return engine<rhi::Shader>(path, assetManager, options);
 }
 
 inline Texture engineTexture(const std::filesystem::path& path,

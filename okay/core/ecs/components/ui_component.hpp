@@ -14,7 +14,6 @@
 namespace okay {
 
 struct UIComponent {
-    UI ui;
     std::function<UIElement()> uiBuilder;
     std::uint8_t uiLayer{0};
 

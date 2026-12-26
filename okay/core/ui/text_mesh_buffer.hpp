@@ -16,8 +16,10 @@
 namespace okay {
 
 class TextMeshBuffer {
+    struct TextMeshMeta;
+
    public:
-    using TextMeshHandle = ObjectPoolHandle;
+    using TextMeshHandle = ObjectPool<TextMeshMeta>::ObjectPoolHandle;
 
     TextMeshBuffer(SystemParameter<Renderer> renderer = nullptr) : _renderer(renderer) {}
 
