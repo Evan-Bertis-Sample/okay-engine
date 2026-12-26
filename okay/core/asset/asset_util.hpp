@@ -5,12 +5,11 @@
 
 #pragma once
 
-
 #include <okay/core/asset/asset.hpp>
 #include <okay/core/asset/generic/font_loader.hpp>
+#include <okay/core/asset/generic/program_loader.hpp>
 #include <okay/core/asset/generic/shader_loader.hpp>
 #include <okay/core/asset/generic/texture_loader.hpp>
-#include <okay/core/asset/generic/program_loader.hpp>
 #include <okay/core/asset/mesh/mesh_loader.hpp>
 #include <okay/core/engine/engine.hpp>
 #include <okay/core/renderer/mesh.hpp>
@@ -113,7 +112,6 @@ inline rhi::Shader engineShader(const std::filesystem::path& path,
     ResourceParameter<AssetManager> assetManager = nullptr) {
     return engine<rhi::Shader>(path, assetManager, options);
 }
-
 
 inline Texture engineTexture(const std::filesystem::path& path,
     ResourceParameter<AssetManager> assetManager = nullptr,

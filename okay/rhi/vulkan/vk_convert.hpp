@@ -8,8 +8,9 @@
 #include "vulkan/vulkan.hpp"
 
 #include <okay/rhi/graphics_pipeline.hpp>
-#include <okay/rhi/texture.hpp>
 #include <okay/rhi/program.hpp>
+#include <okay/rhi/texture.hpp>
+
 #include <vulkan/vulkan.hpp>
 
 namespace okay::rhi {
@@ -110,10 +111,14 @@ struct Convert {
     static inline vk::ColorComponentFlags toVkColorComponentMask(ColorComponentMask mask) {
         vk::ColorComponentFlags flags{};
 
-        if (mask.r) flags |= vk::ColorComponentFlagBits::eR;
-        if (mask.g) flags |= vk::ColorComponentFlagBits::eG;
-        if (mask.b) flags |= vk::ColorComponentFlagBits::eB;
-        if (mask.a) flags |= vk::ColorComponentFlagBits::eA;
+        if (mask.r)
+            flags |= vk::ColorComponentFlagBits::eR;
+        if (mask.g)
+            flags |= vk::ColorComponentFlagBits::eG;
+        if (mask.b)
+            flags |= vk::ColorComponentFlagBits::eB;
+        if (mask.a)
+            flags |= vk::ColorComponentFlagBits::eA;
 
         return flags;
     }

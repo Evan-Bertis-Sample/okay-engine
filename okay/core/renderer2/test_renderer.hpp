@@ -8,11 +8,11 @@
 // Test renderer for the development of renderer v2
 // directly accesses RHI for now
 
-#include <okay/rhi/graphics_pipeline.hpp>
 #include <okay/core/engine/system.hpp>
 #include <okay/platform/window.hpp>
 #include <okay/rhi/command_buffer.hpp>
 #include <okay/rhi/device.hpp>
+#include <okay/rhi/graphics_pipeline.hpp>
 #include <okay/rhi/synchronization.hpp>
 
 namespace okay {

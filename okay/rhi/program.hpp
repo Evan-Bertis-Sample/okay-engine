@@ -11,7 +11,7 @@
 namespace okay::rhi {
 
 struct ProgramDescription {
-  std::span<uint8_t> binary;
+    std::span<uint8_t> binary;
 };
 
 class Program {

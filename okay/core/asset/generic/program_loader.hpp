@@ -12,16 +12,16 @@
 namespace okay {
 
 struct SpvShaderLoadOptions {
-  rhi::RenderDevice *device;
-  rhi::ShaderStage stage;
+    rhi::RenderDevice* device;
+    rhi::ShaderStage stage;
 
-  bool operator==(const SpvShaderLoadOptions& other) const {
-      return device == other.device && stage == other.stage;
-  };
+    bool operator==(const SpvShaderLoadOptions& other) const {
+        return device == other.device && stage == other.stage;
+    };
 
-  bool operator<(const SpvShaderLoadOptions& other) const {
-      return stage < other.stage || device < other.device;
-  }
+    bool operator<(const SpvShaderLoadOptions& other) const {
+        return stage < other.stage || device < other.device;
+    }
 };
 
 template <>
@@ -44,7 +44,6 @@ struct AssetLoader<rhi::Shader, SpvShaderLoadOptions> {
             case rhi::ShaderStage::COMPUTE:
                 extension = "comp";
                 break;
-
         }
 
         Result<std::unique_ptr<std::istream>> programStreamRes =
@@ -57,13 +56,9 @@ struct AssetLoader<rhi::Shader, SpvShaderLoadOptions> {
 
         std::unique_ptr<std::istream>& programStream = programStreamRes.valueRef();
         std::vector<std::uint8_t> programBinary(
-            (std::istreambuf_iterator<char>(*programStream)),
-            std::istreambuf_iterator<char>()
-        );
+            (std::istreambuf_iterator<char>(*programStream)), std::istreambuf_iterator<char>());
 
-        rhi::Program program = options.device->createProgram({
-            .binary = programBinary
-        });
+        rhi::Program program = options.device->createProgram({.binary = programBinary});
 
         rhi::Shader res{
             // TODO: allow entry points to be overridable

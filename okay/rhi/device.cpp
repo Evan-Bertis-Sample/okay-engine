@@ -1,4 +1,5 @@
 #include "device.hpp"
+
 #include "okay/rhi/graphics_pipeline.hpp"
 #include "vulkan/vulkan.hpp"
 
@@ -19,11 +20,9 @@ namespace okay::rhi {
 
 static std::vector<const char*> VK_LAYERS = {"VK_LAYER_KHRONOS_validation"};
 
-static std::vector<const char*> VK_DEVICE_EXTENSIONS = {
-    VK_KHR_SWAPCHAIN_EXTENSION_NAME,
+static std::vector<const char*> VK_DEVICE_EXTENSIONS = {VK_KHR_SWAPCHAIN_EXTENSION_NAME,
     VK_KHR_SYNCHRONIZATION_2_EXTENSION_NAME,
-    VK_EXT_EXTENDED_DYNAMIC_STATE_3_EXTENSION_NAME
-};
+    VK_EXT_EXTENDED_DYNAMIC_STATE_3_EXTENSION_NAME};
 
 Failable RenderDevice::initialize() {
     if (_init) {
@@ -221,7 +220,7 @@ GraphicsPipeline RenderDevice::createGraphicsPipeline(const GraphicsPipelineDesc
     return GraphicsPipeline(_vkDevice, desc);
 }
 
-Program RenderDevice::createProgram(const ProgramDescription &desc) {
+Program RenderDevice::createProgram(const ProgramDescription& desc) {
     return Program(_vkDevice, desc);
 }
 

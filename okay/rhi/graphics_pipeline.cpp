@@ -128,7 +128,7 @@ GraphicsPipeline::GraphicsPipeline(vk::Device device, const GraphicsPipelineDesc
         std::back_inserter(stages),
         [](const Shader& stage) -> vk::PipelineShaderStageCreateInfo {
             return {
-                .flags = {}, // TODO: I don't know what these options do lol
+                .flags = {},  // TODO: I don't know what these options do lol
                 .stage = Convert::toVkShaderStage(stage.stage),
                 .module = stage.program.toVk(),
                 .pName = stage.name.c_str(),
@@ -141,8 +141,8 @@ GraphicsPipeline::GraphicsPipeline(vk::Device device, const GraphicsPipelineDesc
         .pStages = stages.data(),
         .pVertexInputState = {},
         .pInputAssemblyState = &inputAssembly,
-        .pTessellationState = {}, // no support for tesselation for now...
-        .pViewportState = {},  // viewport is dynamic, no need to pass this in
+        .pTessellationState = {},  // no support for tesselation for now...
+        .pViewportState = {},      // viewport is dynamic, no need to pass this in
         .pRasterizationState = &rasterizer,
         .pMultisampleState = &multiSampling,
         .pDepthStencilState = &depthStencil,

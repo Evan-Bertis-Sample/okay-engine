@@ -5,13 +5,13 @@
 
 #pragma once
 
+#include <okay/rhi/program.hpp>
+#include <okay/rhi/texture.hpp>
+
 #include <cstdint>
 #include <variant>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_core.h>
-
-#include <okay/rhi/texture.hpp>
-#include <okay/rhi/program.hpp>
 
 namespace okay::rhi {
 
@@ -252,7 +252,9 @@ class GraphicsPipeline {
     GraphicsPipeline() {}
     GraphicsPipeline(vk::Device device, const GraphicsPipelineDescription& desc);
 
-    vk::Pipeline toVk() const { return _vkPipeline; }
+    vk::Pipeline toVk() const {
+        return _vkPipeline;
+    }
 
    private:
     GraphicsPipelineDescription _desc;
