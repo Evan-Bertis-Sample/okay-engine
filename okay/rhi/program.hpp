@@ -16,7 +16,7 @@ struct ProgramDescription {
 
 class Program {
    public:
-    Program();
+    Program() {}
     Program(vk::Device device, ProgramDescription desc);
 
     vk::ShaderModule toVk() const {

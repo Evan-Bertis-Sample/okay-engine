@@ -11,15 +11,20 @@
 
 namespace okay {
 
-struct SpvProgramLoadOptions {
+struct SpvShaderLoadOptions {
   rhi::RenderDevice *device;
   rhi::ShaderStage stage;
+
+  bool operator==(const SpvShaderLoadOptions& other) const = default;
+  bool operator<(const SpvShaderLoadOptions& other) const {
+      return device < other.device && stage < other.stage;
+  }
 };
 
 template <>
-struct AssetLoader<rhi::Program, SpvProgramLoadOptions> {
-    static Result<rhi::Program> loadAsset(
-        const std::filesystem::path& path, const AssetIO& assetIO, SpvProgramLoadOptions options) {
+struct AssetLoader<rhi::Shader, SpvShaderLoadOptions> {
+    static Result<rhi::Shader> loadAsset(
+        const std::filesystem::path& path, const AssetIO& assetIO, SpvShaderLoadOptions options) {
         Engine.logger.info("Loading program: {}", path.string());
 
         std::string extension = "";
@@ -44,7 +49,7 @@ struct AssetLoader<rhi::Program, SpvProgramLoadOptions> {
 
         if (programStreamRes.isError()) {
             Engine.logger.error("Failed to open program: {}", path.string());
-            return Result<rhi::Program>::errorResult("Failed to open program: " + path.string());
+            return Result<rhi::Shader>::errorResult("Failed to open program: " + path.string());
         }
 
         std::unique_ptr<std::istream>& programStream = programStreamRes.valueRef();
@@ -53,8 +58,17 @@ struct AssetLoader<rhi::Program, SpvProgramLoadOptions> {
             std::istreambuf_iterator<char>()
         );
 
+        rhi::Program program = options.device->createProgram({
+            .binary = programBinary
+        });
 
-        return Result<rhi::Program>::ok(options.device->createProgram({.binary = programBinary}));
+        rhi::Shader res{
+            .name = path.c_str(),
+            .stage = options.stage,
+            .program = program,
+        };
+
+        return Result<rhi::Shader>::ok(res);
     }
 };
 

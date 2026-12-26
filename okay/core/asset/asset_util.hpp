@@ -80,10 +80,10 @@ inline Shader shader(
     return asset<Shader>(path, assetManager);
 }
 
-inline rhi::Program program(const std::filesystem::path& path,
-    SpvProgramLoadOptions options = {},
+inline rhi::Shader program(const std::filesystem::path& path,
+    SpvShaderLoadOptions options = {},
     ResourceParameter<AssetManager> assetManager = nullptr) {
-    return asset<rhi::Program>(path, assetManager, options);
+    return asset<rhi::Shader>(path, assetManager, options);
 }
 
 inline Texture texture(const std::filesystem::path& path,
@@ -108,10 +108,10 @@ inline Shader engineShader(
     return engine<Shader>(path, assetManager);
 }
 
-inline rhi::Program engineProgram(const std::filesystem::path& path,
-    SpvProgramLoadOptions options = {},
+inline rhi::Shader engineShader(const std::filesystem::path& path,
+    SpvShaderLoadOptions options = {},
     ResourceParameter<AssetManager> assetManager = nullptr) {
-    return engine<rhi::Program>(path, assetManager, options);
+    return engine<rhi::Shader>(path, assetManager, options);
 }
 
 

@@ -70,8 +70,8 @@ void TestRenderer::initialize() {
     }
 
     std::vector<rhi::Shader> stages{
-        load::engineProgram("shaders/vkguide", {.device = &_device, .stage = rhi::ShaderStage::VERTEX}),
-        load::engineProgram("shaders/vkguide", {.device = &_device, .stage = rhi::ShaderStage::FRAGMENT}),
+        load::engineShader("shaders/vk_guide", {.device = &_device, .stage = rhi::ShaderStage::VERTEX}),
+        load::engineShader("shaders/vk_guide", {.device = &_device, .stage = rhi::ShaderStage::FRAGMENT}),
     };
 
     _graphicsPipeline = _device.createGraphicsPipeline({.stages = stages});
