@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "vulkan/vulkan.hpp"
 #include <okay/rhi/command_buffer.hpp>
 #include <okay/rhi/commands.hpp>
 #include <okay/rhi/vulkan/vk_convert.hpp>
@@ -111,6 +112,52 @@ inline void addToCb(vk::CommandBuffer buffer, const cmd::Blit& blit) {
     };
 
     buffer.blitImage2(blitInfo);
+}
+
+template <>
+inline void addToCb(vk::CommandBuffer buffer, const cmd::Draw &d) {
+    buffer.draw(
+        d.vertexCount,
+        d.instanceCount,
+        d.firstVertex,
+        d.firstInstance
+    );
+}
+
+template <>
+inline void addToCb(vk::CommandBuffer buffer, const cmd::BeginRendering &br) {
+    vk::Rect2D rect {
+        .offset = {0, 0},
+        .extent = {br.color.extent().x, br.color.extent().y},
+    };
+
+    auto texToAttachment = [](Texture texture) -> vk::RenderingAttachmentInfo {
+        return {
+            .imageView = texture.vkView(),
+            .imageLayout = Convert::toVkLayout(texture.layout()),
+            .resolveMode = vk::ResolveModeFlagBits::eNone,
+        };
+    };
+
+    vk::RenderingAttachmentInfo colorAttachment = texToAttachment(br.color);
+    vk::RenderingAttachmentInfo depthAttachment = texToAttachment(br.depth);
+    vk::RenderingAttachmentInfo stencilAttachment = texToAttachment(br.stencil);
+
+    vk::RenderingInfo renderInfo {
+        .renderArea = rect,
+        .layerCount = 1,
+        .colorAttachmentCount = 1,
+        .pColorAttachments = &colorAttachment,
+        .pDepthAttachment = &depthAttachment,
+        .pStencilAttachment = &stencilAttachment,
+    };
+
+    buffer.beginRendering(renderInfo);
+}
+
+template <>
+inline void addToCb(vk::CommandBuffer buffer, const cmd::EndRendering &er) {
+    buffer.endRendering();
 }
 
 }  // namespace okay::rhi::vkimpl

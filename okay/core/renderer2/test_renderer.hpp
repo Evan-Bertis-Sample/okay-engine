@@ -44,6 +44,7 @@ class TestRenderer : public System<SystemScope::ENGINE> {
         rhi::TextureHandle colorHandle;
         rhi::TextureHandle depthHandle;
         rhi::BufferHandle vertexBuffer;
+        rhi::BufferHandle indexBuffer;
         rhi::CommandPool commandPool;
     };
 

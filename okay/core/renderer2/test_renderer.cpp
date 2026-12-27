@@ -10,6 +10,7 @@
 
 #include <GLFW/glfw3.h>
 #include <span>
+#include <stdexcept>
 
 namespace okay {
 
@@ -23,7 +24,7 @@ void TestRenderer::initialize() {
     }
 
     _resources.depthHandle = _device.createTexture({
-        .format = _device.getDepthAttachmentFormat(),
+        .format = rhi::TextureFormat::D32_SFLOAT_S8_UINT,
         .type = rhi::TextureType::TYPE_2D,
         // TODO : remove coupling of render resolution to surface resolution
         .width = _device.window.width(),
@@ -46,18 +47,22 @@ void TestRenderer::initialize() {
     });
 
     MeshData data = okay::load::engineMeshData("models/teapot.obj");
+
+    // Vertex buffer
     _resources.vertexBuffer = _device.createBuffer({
-        .size =
-            data.vertices.size() * sizeof(MeshVertex) + data.indices.size() * sizeof(std::uint32_t),
-        .usage =
-            rhi::BufferUsage::VERTEX | rhi::BufferUsage::INDEX | rhi::BufferUsage::TRANSFER_DEST,
+        .size = data.vertices.size() * sizeof(MeshVertex),
+        .usage = rhi::BufferUsage::VERTEX | rhi::BufferUsage::TRANSFER_DEST,
         .memoryAccess = rhi::BufferMemoryAccess::CPU_UPLOAD,
     });
-
-    // vertices
     _resources.vertexBuffer->setData(std::span(data.vertices), 0);
-    // indices
-    _resources.vertexBuffer->setData(std::span(data.indices), data.vertices.size());
+
+    // Index buffer
+    _resources.indexBuffer = _device.createBuffer({
+        .size = data.indices.size() * sizeof(data.indices[0]),
+        .usage = rhi::BufferUsage::VERTEX | rhi::BufferUsage::TRANSFER_DEST,
+        .memoryAccess = rhi::BufferMemoryAccess::CPU_UPLOAD,
+    });
+    _resources.indexBuffer->setData(std::span(data.indices), 0);
 
     // per frame resources
     for (std::size_t frameIdx = 0; frameIdx < _frameResources.size(); frameIdx++) {
@@ -76,7 +81,13 @@ void TestRenderer::initialize() {
             "shaders/vk_guide", {.device = &_device, .stage = rhi::ShaderStage::FRAGMENT}),
     };
 
-    _graphicsPipeline = _device.createGraphicsPipeline({.stages = stages});
+    _graphicsPipeline = _device.createGraphicsPipeline({
+        .depthTest =
+            {
+                .enableDepthTest = false,
+            },
+        .stages = stages,
+    });
 }
 
 void TestRenderer::tick() {
@@ -97,7 +108,6 @@ void TestRenderer::postTick() {}
 void TestRenderer::renderNextFrame() {
     FrameResources& fResources = _frameResources[_frameIndex];
     // wait on fence
-    Engine.logger.debug("waiting on fence!");
     bool success = fResources.fence.waitBlocking();
     if (!success) {
         // Something is wrong
@@ -105,7 +115,6 @@ void TestRenderer::renderNextFrame() {
         return;
     }
     fResources.fence.reset();
-    Engine.logger.debug("acquired frame!");
 
     // acquire next image
     Option<std::uint32_t> nextImageIdx =
@@ -114,20 +123,20 @@ void TestRenderer::renderNextFrame() {
         Engine.logger.error("Failed to acquire next image in the swapchain!");
         return;
     }
-    Engine.logger.debug("acquired next image!");
 
     // record command buffer
     rhi::CommandBuffer& cb = fResources.commandBuffer;
     cb.reset();
     cb.begin(_device.getGraphicsQueue());
 
-    _resources.colorHandle->transition(cb, {.destLayout = rhi::TextureLayout::GENERAL});
+    _resources.colorHandle->transition(cb, {.destLayout = rhi::TextureLayout::COLOR_ATTACHMENT_OPTIMAL});
+    _resources.depthHandle->transition(cb, {.destLayout = rhi::TextureLayout::DEPTH_STENCIL_ATTACHMENT_OPTIMAL});
+    cb.add(rhi::cmd::BeginRendering{
+        .color = *_resources.colorHandle,
+        .depth = *_resources.depthHandle,
+    });
 
-    rhi::Texture nextImage = _device.swapchain.getImage(nextImageIdx.value());
-    nextImage.transition(cb,
-        {
-            .destLayout = rhi::TextureLayout::GENERAL,
-        });
+    _graphicsPipeline.bind(cb);
 
     cb.add(rhi::cmd::SetViewport{
         .width = static_cast<float>(_device.window.width()),
@@ -141,10 +150,23 @@ void TestRenderer::renderNextFrame() {
         .texture = *_resources.colorHandle,
         .color = glm::vec4(glm::sin(static_cast<float>(Engine.time->timeSinceStartMs()) / 500.0f)),
     });
+    cb.add(rhi::cmd::Draw{
+        .vertexCount = 3,
+        .instanceCount = 1,
+        .firstVertex = 0,
+        .firstInstance = 0,
+    });
+    cb.add(rhi::cmd::EndRendering{});
 
+    // blit to swapchain
+    rhi::Texture nextImage = _device.swapchain.getImage(nextImageIdx.value());
     cb.add(rhi::cmd::Blit{.src = *_resources.colorHandle, .dest = nextImage});
-
+    nextImage.transition(cb,
+        {
+            .destLayout = rhi::TextureLayout::GENERAL,
+        });
     nextImage.transition(cb, {.destLayout = rhi::TextureLayout::PRESENT_SRC});
+
     // submit
     cb.end();
     cb.submit(
@@ -158,7 +180,7 @@ void TestRenderer::renderNextFrame() {
     _device.swapchain.present(
         _device.getGraphicsQueue(), fResources.renderCompleteSemaphore, nextImageIdx.value());
 
-    Engine.logger.debug("rendered frame!");
+    throw std::runtime_error("stop!!!");
 }
 
 }  // namespace okay

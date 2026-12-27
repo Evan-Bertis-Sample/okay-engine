@@ -10,6 +10,7 @@
 #include <okay/rhi/vma.hpp>
 #include <okay/util/logger.hpp>
 #include <okay/util/result.hpp>
+#include <okay/util/option.hpp>
 
 #include <glm/glm.hpp>
 #include <vulkan/vulkan.hpp>
@@ -86,8 +87,8 @@ struct TextureDescription {
 };
 
 struct TextureTransitionDescription {
-    TextureFormat destFormat{TextureFormat::RGBA8};
-    TextureLayout destLayout{TextureLayout::UNDEFINED};
+    Option<TextureFormat> destFormat{};
+    Option<TextureLayout> destLayout{};
 };
 
 class Texture {
@@ -107,6 +108,10 @@ class Texture {
     // TODO: remove
     vk::Image toVk() const {
         return _vkImage;
+    }
+
+    vk::ImageView vkView() const {
+        return (_vkImageViews.size() > 0) ? _vkImageViews[0] : VK_NULL_HANDLE;
     }
 
    private:

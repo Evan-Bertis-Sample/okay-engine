@@ -41,6 +41,11 @@ GraphicsPipeline::GraphicsPipeline(vk::Device device, const GraphicsPipelineDesc
         rasterizer.lineWidth = config->lineWidth;
     }
 
+    vk::PipelineVertexInputStateCreateInfo vertexInput{
+        .vertexBindingDescriptionCount = 0,
+        .vertexAttributeDescriptionCount = 0,
+    };
+
     vk::PipelineColorBlendAttachmentState colorBlend{
         .blendEnable = desc.blend.enableBlending,
         .srcColorBlendFactor = Convert::toVkBlendFactor(desc.blend.srcColorBlend),
@@ -81,8 +86,7 @@ GraphicsPipeline::GraphicsPipeline(vk::Device device, const GraphicsPipelineDesc
         .pPushConstantRanges = nullptr,
     };
 
-    // TODO: Create the pipeline layout using vk::Device
-    vk::PipelineLayout layout{};
+    vk::PipelineLayout layout = device.createPipelineLayout(layoutCI);
 
     vk::PipelineDepthStencilStateCreateInfo depthStencil{
         .depthTestEnable = desc.depthTest.enableDepthTest,
@@ -135,14 +139,17 @@ GraphicsPipeline::GraphicsPipeline(vk::Device device, const GraphicsPipelineDesc
             };
         });
 
+    vk::PipelineViewportStateCreateInfo viewportState{};
+
     vk::GraphicsPipelineCreateInfo gpCreateInfo{
+        .pNext = &renderInfo,
         .flags = {},  // TODO
         .stageCount = static_cast<std::uint32_t>(desc.stages.size()),
         .pStages = stages.data(),
-        .pVertexInputState = {},
+        .pVertexInputState = &vertexInput,
         .pInputAssemblyState = &inputAssembly,
         .pTessellationState = {},  // no support for tesselation for now...
-        .pViewportState = {},      // viewport is dynamic, no need to pass this in
+        .pViewportState = &viewportState,
         .pRasterizationState = &rasterizer,
         .pMultisampleState = &multiSampling,
         .pDepthStencilState = &depthStencil,
@@ -160,6 +167,11 @@ GraphicsPipeline::GraphicsPipeline(vk::Device device, const GraphicsPipelineDesc
     }
 
     _vkPipeline = res.value[0];
+}
+
+void GraphicsPipeline::bind(CommandBuffer &cb) {
+    vk::CommandBuffer vkCb = cb.toVk();
+    vkCb.bindPipeline(vk::PipelineBindPoint::eGraphics, _vkPipeline);
 }
 
 }  // namespace okay::rhi

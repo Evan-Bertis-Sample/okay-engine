@@ -7,6 +7,7 @@
 
 #include <okay/rhi/program.hpp>
 #include <okay/rhi/texture.hpp>
+#include <okay/rhi/command_buffer.hpp>
 
 #include <cstdint>
 #include <variant>
@@ -251,6 +252,8 @@ class GraphicsPipeline {
    public:
     GraphicsPipeline() {}
     GraphicsPipeline(vk::Device device, const GraphicsPipelineDescription& desc);
+
+    void bind(CommandBuffer& cb);
 
     vk::Pipeline toVk() const {
         return _vkPipeline;

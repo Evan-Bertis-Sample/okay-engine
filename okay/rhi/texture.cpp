@@ -19,7 +19,7 @@ Texture::Texture(vk::Device device, VmaAllocator allocator, TextureDescription d
         .arrayLayers = 1,
         .samples = vk::SampleCountFlagBits::e1,
         .tiling = vk::ImageTiling::eOptimal,
-        .usage = Convert::toVkUsage(desc.usage),
+        .usage = Convert::toVkUsage(desc.usage) | vk::ImageUsageFlagBits::eTransferDst,
         .initialLayout = vk::ImageLayout::eUndefined,
     };
 
@@ -75,6 +75,9 @@ Texture::Texture(vk::Device device, vk::Image image, TextureDescription descript
 }
 
 void Texture::transition(CommandBuffer& cb, TextureTransitionDescription transition) {
+    TextureFormat destFormat = transition.destFormat.isSome() ? *transition.destFormat : _desc.format;
+    TextureLayout destLayout = transition.destLayout.isSome() ? *transition.destLayout : _layout;
+
     vk::ImageMemoryBarrier2 imageBarrier{
         // hardcoded masks just to get transition of swapchain color output working
         // TODO: fix this
@@ -84,10 +87,10 @@ void Texture::transition(CommandBuffer& cb, TextureTransitionDescription transit
         .dstAccessMask =
             vk::AccessFlagBits2::eColorAttachmentWrite | vk::AccessFlagBits2::eColorAttachmentWrite,
         .oldLayout = Convert::toVkLayout(_layout),
-        .newLayout = Convert::toVkLayout(transition.destLayout),
+        .newLayout = Convert::toVkLayout(destLayout),
         .image = _vkImage,
         .subresourceRange{
-            .aspectMask = vk::ImageAspectFlagBits::eColor,
+            .aspectMask =  Texture::getAspectMask(destFormat),
             .levelCount = 1,
             .layerCount = 1,
         },
@@ -99,7 +102,7 @@ void Texture::transition(CommandBuffer& cb, TextureTransitionDescription transit
     };
 
     cb.toVk().pipelineBarrier2(barrierDependency);
-    _layout = transition.destLayout;
+    _layout = destLayout;
 }
 
 vk::ImageAspectFlags Texture::getAspectMask(TextureFormat format) {
@@ -113,7 +116,7 @@ vk::ImageAspectFlags Texture::getAspectMask(TextureFormat format) {
             return vk::ImageAspectFlagBits::eColor;
         case TextureFormat::D32_SFLOAT_S8_UINT:
         case TextureFormat::D24_UNORM_S8_UINT:
-            return vk::ImageAspectFlagBits::eDepth;
+            return vk::ImageAspectFlagBits::eDepth | vk::ImageAspectFlagBits::eStencil;
     }
 }
 

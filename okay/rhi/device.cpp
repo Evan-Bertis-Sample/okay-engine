@@ -101,7 +101,7 @@ Failable RenderDevice::initialize() {
     // TODO: check that this device actually supports these features
     vk::PhysicalDeviceExtendedDynamicState3FeaturesEXT eds3Features{};
     vk::PhysicalDeviceVulkan12Features vk12Features{.bufferDeviceAddress = true};
-    vk::PhysicalDeviceVulkan13Features vk13Features{.synchronization2 = true};
+    vk::PhysicalDeviceVulkan13Features vk13Features{.synchronization2 = true, .dynamicRendering = true};
     vk::StructureChain<vk::DeviceCreateInfo,
         vk::PhysicalDeviceExtendedDynamicState3FeaturesEXT,
         vk::PhysicalDeviceVulkan12Features,

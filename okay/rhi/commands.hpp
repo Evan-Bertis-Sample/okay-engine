@@ -30,6 +30,19 @@ struct ClearColor {
     glm::vec4 color;
 };
 
+struct BeginRendering {
+    // TODO: support MSSA (need additional attachment of proper size)
+    // probably make a structure over Texture that you can pass in some additional config
+    // (and it will make the image for you!)
+    Texture color;
+    Texture depth;
+    Texture stencil;
+};
+
+struct EndRendering {
+
+};
+
 struct Blit {
     Texture src;
     Texture dest;
@@ -37,6 +50,13 @@ struct Blit {
     Option<glm::vec<3, std::uint32_t>> srcSize;
     glm::vec<3, std::int32_t> destOffset{0, 0, 0};
     Option<glm::vec<3, std::uint32_t>> destSize;
+};
+
+struct Draw {
+  std::uint32_t vertexCount;
+  std::uint32_t instanceCount;
+  std::uint32_t firstVertex;
+  std::uint32_t firstInstance;
 };
 
 }  // namespace okay::rhi::cmd
@@ -49,7 +69,10 @@ using Command =
         cmd::SetViewport,
         cmd::SetClip,
         cmd::ClearColor,
-        cmd::Blit
+        cmd::Blit,
+        cmd::Draw,
+        cmd::BeginRendering,
+        cmd::EndRendering
     >;
 //clang-format on
 
