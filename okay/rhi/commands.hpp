@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <okay/rhi/buffer.hpp>
 #include <okay/rhi/graphics_pipeline.hpp>
 #include <okay/rhi/texture.hpp>
 #include <okay/util/option.hpp>
@@ -68,6 +69,14 @@ struct Draw {
     std::uint32_t firstInstance;
 };
 
+struct CopyBuffer {
+    Buffer src;
+    Buffer dest;
+    std::uint32_t srcOffset;
+    std::uint32_t destOffset;
+    Option<std::uint32_t> size;
+};
+
 }  // namespace okay::rhi::cmd
 
 namespace okay::rhi {
@@ -81,7 +90,8 @@ using Command =
         cmd::Blit,
         cmd::Draw,
         cmd::BeginRendering,
-        cmd::EndRendering
+        cmd::EndRendering,
+        cmd::CopyBuffer
     >;
 //clang-format on
 

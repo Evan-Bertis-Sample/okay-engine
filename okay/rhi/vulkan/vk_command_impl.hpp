@@ -7,8 +7,8 @@
 
 #include <okay/rhi/command_buffer.hpp>
 #include <okay/rhi/commands.hpp>
-#include <okay/rhi/texture.hpp>
 #include <okay/rhi/graphics_pipeline.hpp>
+#include <okay/rhi/texture.hpp>
 #include <okay/rhi/vulkan/vk_convert.hpp>
 #include <okay/util/type.hpp>
 
@@ -227,8 +227,10 @@ inline void addToCb(vk::CommandBuffer buffer, cmd::BeginRendering br) {
     };
 
     vk::RenderingAttachmentInfo colorAttachment = texToAttachment(br.color, true);
-    vk::RenderingAttachmentInfo depthAttachment = texToAttachment(br.depth, br.gpDesc.depthTest.enableDepthTest);
-    vk::RenderingAttachmentInfo stencilAttachment = texToAttachment(br.stencil, br.gpDesc.stencilTest.enableStencilTest);
+    vk::RenderingAttachmentInfo depthAttachment =
+        texToAttachment(br.depth, br.gpDesc.depthTest.enableDepthTest);
+    vk::RenderingAttachmentInfo stencilAttachment =
+        texToAttachment(br.stencil, br.gpDesc.stencilTest.enableStencilTest);
 
     vk::RenderingInfo renderInfo{
         .renderArea = rect,
@@ -245,6 +247,17 @@ inline void addToCb(vk::CommandBuffer buffer, cmd::BeginRendering br) {
 template <>
 inline void addToCb(vk::CommandBuffer buffer, cmd::EndRendering er) {
     buffer.endRendering();
+}
+
+template <>
+inline void addToCb(vk::CommandBuffer buffer, cmd::CopyBuffer copy) {
+    vk::BufferCopy bCopy{
+        .srcOffset = copy.srcOffset,
+        .dstOffset = copy.destOffset,
+        .size = static_cast<vk::DeviceSize>(copy.size.isSome() ? *copy.size : copy.src.size()),
+    };
+
+    buffer.copyBuffer(copy.dest.toVk(), copy.src.toVk(), 1, &bCopy);
 }
 
 }  // namespace okay::rhi::vkimpl

@@ -260,7 +260,9 @@ class GraphicsPipeline {
         return _vkPipeline;
     }
 
-    const GraphicsPipelineDescription &desc() const { return _desc; };
+    const GraphicsPipelineDescription& desc() const {
+        return _desc;
+    };
 
    private:
     GraphicsPipelineDescription _desc;
