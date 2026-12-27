@@ -11,9 +11,47 @@
 #include <okay/rhi/vulkan/vk_convert.hpp>
 #include <okay/util/type.hpp>
 
+#include <span>
 #include <vulkan/vulkan.hpp>
 
 namespace okay::rhi::vkimpl {
+
+// utilities
+
+inline void transitionTexture(vk::CommandBuffer buffer, Texture& texture, TextureLayout layout) {
+    if (texture.layout() == layout) {
+        return;
+    }
+
+    if (layout == TextureLayout::UNDEFINED) {
+        return;
+    }
+
+    CommandBuffer rhiCB{buffer};
+    texture.transition(rhiCB, {.destLayout = layout});
+}
+
+inline bool ensureTextureIsInLayout(vk::CommandBuffer buffer,
+    Texture& texture,
+    std::span<const TextureLayout> acceptableLayouts,
+    TextureLayout fallback,
+    TextureLayout& outPrev) {
+    outPrev = texture.layout();
+
+    if (std::ranges::find(acceptableLayouts, outPrev) != acceptableLayouts.end()) {
+        return false;
+    }
+
+    transitionTexture(buffer, texture, fallback);
+    return true;
+}
+
+inline void restoreTextureLayout(
+    vk::CommandBuffer buffer, Texture& texture, TextureLayout previousLayout) {
+    transitionTexture(buffer, texture, previousLayout);
+}
+
+// command implementations
 
 template <typename T>
     requires VariantMember<T, Command>
@@ -43,17 +81,17 @@ inline void addToCb(vk::CommandBuffer buffer, cmd::SetClip setClip) {
 
 template <>
 inline void addToCb(vk::CommandBuffer buffer, cmd::ClearColor clear) {
-    // The Vulkan spec states: imageLayout must be VK_IMAGE_LAYOUT_SHARED_PRESENT_KHR,
-    //  VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL or VK_IMAGE_LAYOUT_GENERAL
-    //  (https://vulkan.lunarg.com/doc/view/1.4.370.0/linux/antora/spec/latest/chapters/clears.html#VUID-vkCmdClearColorImage-imageLayout-01394
-    TextureLayout initialLayout = clear.texture.layout();
-    bool transitioned{false};
-    if (initialLayout != TextureLayout::TRANSFER_DST_OPTIMAL ||
-        initialLayout != TextureLayout::GENERAL) {
-        transitioned = true;
-        CommandBuffer rhiCB{buffer};
-        clear.texture.transition(rhiCB, {.destLayout = TextureLayout::GENERAL});
-    }
+    constexpr std::array acceptableLayouts{
+        TextureLayout::TRANSFER_DST_OPTIMAL,
+        TextureLayout::GENERAL,
+    };
+
+    TextureLayout initialLayout;
+    bool transitioned = ensureTextureIsInLayout(buffer,
+        clear.texture,
+        acceptableLayouts,
+        TextureLayout::TRANSFER_DST_OPTIMAL,
+        initialLayout);
 
     vk::ClearColorValue clearColor;
     clearColor.setFloat32(std::array<float, 4>{
@@ -62,6 +100,7 @@ inline void addToCb(vk::CommandBuffer buffer, cmd::ClearColor clear) {
         clear.color.b,
         clear.color.a,
     });
+
     vk::ImageSubresourceRange subresourceRange{
         .aspectMask = vk::ImageAspectFlagBits::eColor,
         .baseMipLevel = 0,
@@ -69,14 +108,14 @@ inline void addToCb(vk::CommandBuffer buffer, cmd::ClearColor clear) {
         .baseArrayLayer = 0,
         .layerCount = vk::RemainingArrayLayers,
     };
+
     buffer.clearColorImage(clear.texture.toVk(),
         Convert::toVkLayout(clear.texture.layout()),
         clearColor,
         subresourceRange);
 
     if (transitioned) {
-        CommandBuffer rhiCB{buffer};
-        clear.texture.transition(rhiCB, {.destLayout = initialLayout});
+        restoreTextureLayout(buffer, clear.texture, initialLayout);
     }
 }
 
@@ -119,17 +158,30 @@ inline void addToCb(vk::CommandBuffer buffer, cmd::Blit blit) {
             },
     };
 
-    // The Vulkan spec states: imageLayout must be VK_IMAGE_LAYOUT_SHARED_PRESENT_KHR,
-    //  VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL or VK_IMAGE_LAYOUT_GENERAL
-    //  (https://vulkan.lunarg.com/doc/view/1.4.370.0/linux/antora/spec/latest/chapters/clears.html#VUID-vkCmdClearColorImage-imageLayout-01394
-    TextureLayout initialLayout = blit.src.layout();
-    bool transitioned{false};
-    if (initialLayout != TextureLayout::TRANSFER_DST_OPTIMAL ||
-        initialLayout != TextureLayout::GENERAL) {
-        transitioned = true;
-        CommandBuffer rhiCB{buffer};
-        blit.src.transition(rhiCB, {.destLayout = TextureLayout::GENERAL});
-    }
+    constexpr std::array acceptableSrcLayouts{
+        TextureLayout::TRANSFER_SRC_OPTIMAL,
+        TextureLayout::GENERAL,
+    };
+
+    constexpr std::array acceptableDestLayouts{
+        TextureLayout::TRANSFER_DST_OPTIMAL,
+        TextureLayout::GENERAL,
+    };
+
+    TextureLayout initialSrcLayout;
+    TextureLayout initialDestLayout;
+
+    bool srcTransitioned = ensureTextureIsInLayout(buffer,
+        blit.src,
+        acceptableSrcLayouts,
+        TextureLayout::TRANSFER_SRC_OPTIMAL,
+        initialSrcLayout);
+
+    bool destTransitioned = ensureTextureIsInLayout(buffer,
+        blit.dest,
+        acceptableDestLayouts,
+        TextureLayout::TRANSFER_DST_OPTIMAL,
+        initialDestLayout);
 
     vk::BlitImageInfo2 blitInfo{
         .srcImage = blit.src.toVk(),
@@ -144,9 +196,12 @@ inline void addToCb(vk::CommandBuffer buffer, cmd::Blit blit) {
 
     buffer.blitImage2(blitInfo);
 
-    if (transitioned) {
-        CommandBuffer rhiCB{buffer};
-        blit.src.transition(rhiCB, {.destLayout = initialLayout});
+    if (srcTransitioned) {
+        restoreTextureLayout(buffer, blit.src, initialSrcLayout);
+    }
+
+    if (destTransitioned) {
+        restoreTextureLayout(buffer, blit.dest, initialDestLayout);
     }
 }
 

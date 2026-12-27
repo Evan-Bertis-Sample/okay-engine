@@ -182,8 +182,6 @@ void TestRenderer::renderNextFrame() {
     // present image
     _device.swapchain.present(
         _device.getGraphicsQueue(), fResources.renderCompleteSemaphore, nextImageIdx.value());
-
-    throw std::runtime_error("stop!!!");
 }
 
 }  // namespace okay
