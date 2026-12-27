@@ -51,12 +51,13 @@ class TestRenderer : public System<SystemScope::ENGINE> {
     struct FrameResources {
         rhi::CommandBuffer commandBuffer;
         rhi::Fence fence;
-        rhi::GPUSemaphore imageAcquiredSemaphore;
-        rhi::GPUSemaphore renderCompleteSemaphore;
+        rhi::GPUSemaphore swapchainSemaphore;
     };
 
     RenderResources _resources;
     std::array<FrameResources, MAX_FLAMES_IN_FLIGHT> _frameResources;
+    // TODO: make this sync internal to swapchain
+    std::vector<rhi::GPUSemaphore> _presentSemaphores;
     std::uint32_t _frameIndex{0};
 
     void renderNextFrame();

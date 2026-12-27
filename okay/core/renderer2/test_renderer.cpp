@@ -2,6 +2,7 @@
 
 #include "okay/core/asset/generic/program_loader.hpp"
 #include "okay/rhi/commands.hpp"
+#include "okay/rhi/synchronization.hpp"
 
 #include <okay/core/asset/asset_util.hpp>
 #include <okay/core/engine/engine.hpp>
@@ -69,9 +70,13 @@ void TestRenderer::initialize() {
         _frameResources[frameIdx] = {
             .commandBuffer = _resources.commandPool.getBuffer(frameIdx),
             .fence = _device.createFence(),
-            .imageAcquiredSemaphore = _device.createSemaphore(),
-            .renderCompleteSemaphore = _device.createSemaphore(),
+            .swapchainSemaphore = _device.createSemaphore(),
         };
+    }
+
+    _presentSemaphores.reserve(_device.swapchain.numImages());
+    for (std::size_t i = 0; i < _device.swapchain.numImages(); i++) {
+        _presentSemaphores.push_back(_device.createSemaphore());
     }
 
     std::vector<rhi::Shader> stages{
@@ -116,7 +121,7 @@ void TestRenderer::renderNextFrame() {
 
     // acquire next image
     Option<std::uint32_t> nextImageIdx =
-        _device.swapchain.getNextImageIdx(fResources.imageAcquiredSemaphore);
+        _device.swapchain.getNextImageIdx(fResources.swapchainSemaphore);
     if (nextImageIdx.isNone()) {
         Engine.logger.error("Failed to acquire next image in the swapchain!");
         return;
@@ -171,17 +176,17 @@ void TestRenderer::renderNextFrame() {
     nextImage.transition(cb, {.destLayout = rhi::TextureLayout::PRESENT_SRC});
 
     // submit
+    rhi::GPUSemaphore renderSemaphore = _presentSemaphores[nextImageIdx.value()];
     cb.end();
     cb.submit(
         // wait on
-        {&fResources.imageAcquiredSemaphore, 1},
+        {&fResources.swapchainSemaphore, 1},
         // signal
-        {&fResources.renderCompleteSemaphore, 1},
+        {&renderSemaphore, 1},
         fResources.fence);
 
     // present image
-    _device.swapchain.present(
-        _device.getGraphicsQueue(), fResources.renderCompleteSemaphore, nextImageIdx.value());
+    _device.swapchain.present(_device.getGraphicsQueue(), renderSemaphore, nextImageIdx.value());
 }
 
 }  // namespace okay

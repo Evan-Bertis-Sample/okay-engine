@@ -44,6 +44,7 @@ class Swapchain {
     Option<std::uint32_t> getNextImageIdx(
         GPUSemaphore semaphore, std::uint64_t timeout = SyncTimeouts::MAX);
     Texture getImage(std::uint32_t idx);
+    std::size_t numImages() const;
 
     void present(vk::Queue queue, GPUSemaphore waitOn, std::uint32_t imagesIndex);
 

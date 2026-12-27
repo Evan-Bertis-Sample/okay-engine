@@ -65,7 +65,7 @@ void CommandBuffer::submit(
     for (const GPUSemaphore& sem : signalComplete) {
         signalInfos.push_back(vk::SemaphoreSubmitInfoKHR{
             .semaphore = sem.toVk(),
-            .stageMask = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+            .stageMask = vk::PipelineStageFlagBits2::eAllGraphics,
         });
     }
 

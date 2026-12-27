@@ -96,6 +96,10 @@ Texture Swapchain::getImage(std::uint32_t idx) {
     return Texture(_vkDevice, image, _swapchainImageTextureDesc);
 }
 
+std::size_t Swapchain::numImages() const {
+    return _vkDevice.getSwapchainImagesKHR(_vkSwapchain).size();
+}
+
 void Swapchain::present(vk::Queue queue, GPUSemaphore waitOn, std::uint32_t imagesIndex) {
     vk::Semaphore sem = waitOn.toVk();
     vk::PresentInfoKHR presentInfo{
