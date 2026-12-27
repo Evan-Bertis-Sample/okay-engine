@@ -48,9 +48,7 @@ struct BeginRendering {
     Texture stencil;
 };
 
-struct EndRendering {
-
-};
+struct EndRendering {};
 
 struct Blit {
     Texture src;
@@ -62,10 +60,10 @@ struct Blit {
 };
 
 struct Draw {
-  std::uint32_t vertexCount;
-  std::uint32_t instanceCount;
-  std::uint32_t firstVertex;
-  std::uint32_t firstInstance;
+    std::uint32_t vertexCount;
+    std::uint32_t instanceCount;
+    std::uint32_t firstVertex;
+    std::uint32_t firstInstance;
 };
 
 }  // namespace okay::rhi::cmd

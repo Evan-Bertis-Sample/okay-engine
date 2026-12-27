@@ -9,8 +9,8 @@
 
 #include <okay/rhi/vma.hpp>
 #include <okay/util/logger.hpp>
-#include <okay/util/result.hpp>
 #include <okay/util/option.hpp>
+#include <okay/util/result.hpp>
 
 #include <glm/glm.hpp>
 #include <vulkan/vulkan.hpp>

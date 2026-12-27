@@ -133,9 +133,10 @@ void TestRenderer::renderNextFrame() {
         .color = glm::vec4(glm::sin(static_cast<float>(Engine.time->timeSinceStartMs()) / 500.0f)),
     });
 
-    _resources.colorHandle->transition(cb, {.destLayout = rhi::TextureLayout::COLOR_ATTACHMENT_OPTIMAL});
-    _resources.depthStencilHandle->transition(cb, {.destLayout = rhi::TextureLayout::DEPTH_STENCIL_ATTACHMENT_OPTIMAL});
-
+    _resources.colorHandle->transition(
+        cb, {.destLayout = rhi::TextureLayout::COLOR_ATTACHMENT_OPTIMAL});
+    _resources.depthStencilHandle->transition(
+        cb, {.destLayout = rhi::TextureLayout::DEPTH_STENCIL_ATTACHMENT_OPTIMAL});
 
     cb.add(rhi::cmd::BeginRendering{
         .color = *_resources.colorHandle,

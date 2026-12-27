@@ -1,4 +1,5 @@
 #include "texture.hpp"
+
 #include "vulkan/vulkan.hpp"
 
 #include <okay/rhi/command_buffer.hpp>
@@ -21,7 +22,8 @@ Texture::Texture(vk::Device device, VmaAllocator allocator, TextureDescription d
         .samples = vk::SampleCountFlagBits::e1,
         .tiling = vk::ImageTiling::eOptimal,
         // TODO: make usage able to represent multiple capabilities to avoid doing this
-        .usage = Convert::toVkUsage(desc.usage) | vk::ImageUsageFlagBits::eTransferDst | vk::ImageUsageFlagBits::eTransferSrc,
+        .usage = Convert::toVkUsage(desc.usage) | vk::ImageUsageFlagBits::eTransferDst |
+                 vk::ImageUsageFlagBits::eTransferSrc,
         .initialLayout = vk::ImageLayout::eUndefined,
     };
 
@@ -77,11 +79,13 @@ Texture::Texture(vk::Device device, vk::Image image, TextureDescription descript
 }
 
 void Texture::transition(CommandBuffer& cb, TextureTransitionDescription transition) {
-    TextureFormat destFormat = transition.destFormat.isSome() ? *transition.destFormat : _desc.format;
+    TextureFormat destFormat =
+        transition.destFormat.isSome() ? *transition.destFormat : _desc.format;
     TextureLayout destLayout = transition.destLayout.isSome() ? *transition.destLayout : _layout;
 
     vk::ImageMemoryBarrier2 imageBarrier{
-        // TODO: give a way to specify a mask (this is okay with low transitions per frame, but suboptimal)
+        // TODO: give a way to specify a mask (this is okay with low transitions per frame, but
+        // suboptimal)
         .srcStageMask = vk::PipelineStageFlagBits2::eAllCommands,
         .srcAccessMask = static_cast<vk::AccessFlags2>(0),
         .dstStageMask = vk::PipelineStageFlagBits2::eAllCommands,
@@ -91,7 +95,7 @@ void Texture::transition(CommandBuffer& cb, TextureTransitionDescription transit
         .newLayout = Convert::toVkLayout(destLayout),
         .image = _vkImage,
         .subresourceRange{
-            .aspectMask =  Texture::getAspectMask(destFormat),
+            .aspectMask = Texture::getAspectMask(destFormat),
             .levelCount = 1,
             .layerCount = 1,
         },
@@ -101,7 +105,6 @@ void Texture::transition(CommandBuffer& cb, TextureTransitionDescription transit
         .imageMemoryBarrierCount = 1,
         .pImageMemoryBarriers = &imageBarrier,
     };
-
 
     cb.toVk().pipelineBarrier2(barrierDependency);
     _layout = destLayout;

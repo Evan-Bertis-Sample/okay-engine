@@ -141,9 +141,9 @@ GraphicsPipeline::GraphicsPipeline(vk::Device device, const GraphicsPipelineDesc
 
     vk::PipelineViewportStateCreateInfo viewportState{
         .viewportCount = 1,
-        .pViewports = nullptr, // ignored b/c viewport is dynamic
+        .pViewports = nullptr,  // ignored b/c viewport is dynamic
         .scissorCount = 1,
-        .pScissors = nullptr, // ignored b/c scissor is dynamic
+        .pScissors = nullptr,  // ignored b/c scissor is dynamic
     };
 
     vk::GraphicsPipelineCreateInfo gpCreateInfo{
@@ -174,7 +174,7 @@ GraphicsPipeline::GraphicsPipeline(vk::Device device, const GraphicsPipelineDesc
     _vkPipeline = res.value[0];
 }
 
-void GraphicsPipeline::bind(CommandBuffer &cb) {
+void GraphicsPipeline::bind(CommandBuffer& cb) {
     vk::CommandBuffer vkCb = cb.toVk();
     vkCb.bindPipeline(vk::PipelineBindPoint::eGraphics, _vkPipeline);
 }
