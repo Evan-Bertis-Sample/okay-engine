@@ -101,8 +101,13 @@ class Texture {
     glm::vec<3, std::uint32_t> extent() const {
         return _desc.extent;
     }
+
     TextureLayout layout() const {
         return _layout;
+    }
+
+    TextureFormat format() const {
+        return _desc.format;
     }
 
     // TODO: remove

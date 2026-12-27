@@ -13,6 +13,15 @@
 
 namespace okay::rhi::cmd {
 
+// TODO: Add a custom validation layer that sits above graphics API
+// For example, checks on blit that src & dest have the proper flags set
+// Right now I am very dependent on the Vk Validation layers for development,
+// which won't be true when implementing a different API. Ideally,
+// we implement the lowest common denominator of checks required for these
+// commands to succeed on the supported graphics APIs, and we ensure
+// that if they pass okay rhi's checks, they will pass the graphic's API's
+// We may need to add additional logic to ensure so (see vk_command_impl.hpp's blit impl)
+
 struct SetViewport {
     float width;
     float height;

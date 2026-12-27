@@ -1,4 +1,5 @@
 #include "texture.hpp"
+#include "vulkan/vulkan.hpp"
 
 #include <okay/rhi/command_buffer.hpp>
 #include <okay/rhi/vma.hpp>
@@ -19,7 +20,8 @@ Texture::Texture(vk::Device device, VmaAllocator allocator, TextureDescription d
         .arrayLayers = 1,
         .samples = vk::SampleCountFlagBits::e1,
         .tiling = vk::ImageTiling::eOptimal,
-        .usage = Convert::toVkUsage(desc.usage) | vk::ImageUsageFlagBits::eTransferDst,
+        // TODO: make usage able to represent multiple capabilities to avoid doing this
+        .usage = Convert::toVkUsage(desc.usage) | vk::ImageUsageFlagBits::eTransferDst | vk::ImageUsageFlagBits::eTransferSrc,
         .initialLayout = vk::ImageLayout::eUndefined,
     };
 
@@ -79,13 +81,12 @@ void Texture::transition(CommandBuffer& cb, TextureTransitionDescription transit
     TextureLayout destLayout = transition.destLayout.isSome() ? *transition.destLayout : _layout;
 
     vk::ImageMemoryBarrier2 imageBarrier{
-        // hardcoded masks just to get transition of swapchain color output working
-        // TODO: fix this
-        .srcStageMask = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+        // TODO: give a way to specify a mask (this is okay with low transitions per frame, but suboptimal)
+        .srcStageMask = vk::PipelineStageFlagBits2::eAllCommands,
         .srcAccessMask = static_cast<vk::AccessFlags2>(0),
-        .dstStageMask = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
-        .dstAccessMask =
-            vk::AccessFlagBits2::eColorAttachmentWrite | vk::AccessFlagBits2::eColorAttachmentWrite,
+        .dstStageMask = vk::PipelineStageFlagBits2::eAllCommands,
+        // Also probably suboptimal
+        .dstAccessMask = vk::AccessFlagBits2::eMemoryWrite | vk::AccessFlagBits2::eMemoryRead,
         .oldLayout = Convert::toVkLayout(_layout),
         .newLayout = Convert::toVkLayout(destLayout),
         .image = _vkImage,
@@ -100,6 +101,7 @@ void Texture::transition(CommandBuffer& cb, TextureTransitionDescription transit
         .imageMemoryBarrierCount = 1,
         .pImageMemoryBarriers = &imageBarrier,
     };
+
 
     cb.toVk().pipelineBarrier2(barrierDependency);
     _layout = destLayout;

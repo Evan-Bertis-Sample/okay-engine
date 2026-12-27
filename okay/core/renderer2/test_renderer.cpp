@@ -23,7 +23,7 @@ void TestRenderer::initialize() {
         return;
     }
 
-    _resources.depthHandle = _device.createTexture({
+    _resources.depthStencilHandle = _device.createTexture({
         .format = rhi::TextureFormat::D32_SFLOAT_S8_UINT,
         .type = rhi::TextureType::TYPE_2D,
         // TODO : remove coupling of render resolution to surface resolution
@@ -82,10 +82,8 @@ void TestRenderer::initialize() {
     };
 
     _graphicsPipeline = _device.createGraphicsPipeline({
-        .depthTest =
-            {
-                .enableDepthTest = false,
-            },
+        .colorFormat = _resources.colorHandle->format(),
+        .depthStencilFormat = _resources.depthStencilHandle->format(),
         .stages = stages,
     });
 }
@@ -129,11 +127,19 @@ void TestRenderer::renderNextFrame() {
     cb.reset();
     cb.begin(_device.getGraphicsQueue());
 
+    _resources.colorHandle->transition(cb, {.destLayout = rhi::TextureLayout::GENERAL});
+    cb.add(rhi::cmd::ClearColor{
+        .texture = *_resources.colorHandle,
+        .color = glm::vec4(glm::sin(static_cast<float>(Engine.time->timeSinceStartMs()) / 500.0f)),
+    });
+
     _resources.colorHandle->transition(cb, {.destLayout = rhi::TextureLayout::COLOR_ATTACHMENT_OPTIMAL});
-    _resources.depthHandle->transition(cb, {.destLayout = rhi::TextureLayout::DEPTH_STENCIL_ATTACHMENT_OPTIMAL});
+    _resources.depthStencilHandle->transition(cb, {.destLayout = rhi::TextureLayout::DEPTH_STENCIL_ATTACHMENT_OPTIMAL});
+
+
     cb.add(rhi::cmd::BeginRendering{
         .color = *_resources.colorHandle,
-        .depth = *_resources.depthHandle,
+        .depth = *_resources.depthStencilHandle,
     });
 
     _graphicsPipeline.bind(cb);
@@ -145,10 +151,6 @@ void TestRenderer::renderNextFrame() {
     cb.add(rhi::cmd::SetClip{
         .width = _device.window.width(),
         .height = _device.window.height(),
-    });
-    cb.add(rhi::cmd::ClearColor{
-        .texture = *_resources.colorHandle,
-        .color = glm::vec4(glm::sin(static_cast<float>(Engine.time->timeSinceStartMs()) / 500.0f)),
     });
     cb.add(rhi::cmd::Draw{
         .vertexCount = 3,

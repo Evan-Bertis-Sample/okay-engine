@@ -5,9 +5,9 @@
 
 #pragma once
 
-#include "vulkan/vulkan.hpp"
 #include <okay/rhi/command_buffer.hpp>
 #include <okay/rhi/commands.hpp>
+#include <okay/rhi/texture.hpp>
 #include <okay/rhi/vulkan/vk_convert.hpp>
 #include <okay/util/type.hpp>
 
@@ -17,10 +17,10 @@ namespace okay::rhi::vkimpl {
 
 template <typename T>
     requires VariantMember<T, Command>
-inline void addToCb(vk::CommandBuffer buffer, const T& command) = delete;
+inline void addToCb(vk::CommandBuffer buffer, T command) = delete;
 
 template <>
-inline void addToCb(vk::CommandBuffer buffer, const cmd::SetViewport& setVp) {
+inline void addToCb(vk::CommandBuffer buffer, cmd::SetViewport setVp) {
     vk::Viewport vp{
         .width = setVp.width,
         .height = setVp.height,
@@ -31,7 +31,7 @@ inline void addToCb(vk::CommandBuffer buffer, const cmd::SetViewport& setVp) {
 }
 
 template <>
-inline void addToCb(vk::CommandBuffer buffer, const cmd::SetClip& setClip) {
+inline void addToCb(vk::CommandBuffer buffer, cmd::SetClip setClip) {
     vk::Rect2D rect{
         .extent{
             .width = setClip.width,
@@ -42,7 +42,19 @@ inline void addToCb(vk::CommandBuffer buffer, const cmd::SetClip& setClip) {
 }
 
 template <>
-inline void addToCb(vk::CommandBuffer buffer, const cmd::ClearColor& clear) {
+inline void addToCb(vk::CommandBuffer buffer, cmd::ClearColor clear) {
+    // The Vulkan spec states: imageLayout must be VK_IMAGE_LAYOUT_SHARED_PRESENT_KHR,
+    //  VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL or VK_IMAGE_LAYOUT_GENERAL
+    //  (https://vulkan.lunarg.com/doc/view/1.4.370.0/linux/antora/spec/latest/chapters/clears.html#VUID-vkCmdClearColorImage-imageLayout-01394
+    TextureLayout initialLayout = clear.texture.layout();
+    bool transitioned{false};
+    if (initialLayout != TextureLayout::TRANSFER_DST_OPTIMAL ||
+        initialLayout != TextureLayout::GENERAL) {
+        transitioned = true;
+        CommandBuffer rhiCB{buffer};
+        clear.texture.transition(rhiCB, {.destLayout = TextureLayout::GENERAL});
+    }
+
     vk::ClearColorValue clearColor;
     clearColor.setFloat32(std::array<float, 4>{
         clear.color.r,
@@ -57,12 +69,19 @@ inline void addToCb(vk::CommandBuffer buffer, const cmd::ClearColor& clear) {
         .baseArrayLayer = 0,
         .layerCount = vk::RemainingArrayLayers,
     };
-    buffer.clearColorImage(
-        clear.texture.toVk(), vk::ImageLayout::eGeneral, clearColor, subresourceRange);
+    buffer.clearColorImage(clear.texture.toVk(),
+        Convert::toVkLayout(clear.texture.layout()),
+        clearColor,
+        subresourceRange);
+
+    if (transitioned) {
+        CommandBuffer rhiCB{buffer};
+        clear.texture.transition(rhiCB, {.destLayout = initialLayout});
+    }
 }
 
 template <>
-inline void addToCb(vk::CommandBuffer buffer, const cmd::Blit& blit) {
+inline void addToCb(vk::CommandBuffer buffer, cmd::Blit blit) {
     glm::vec<3, std::int32_t> srcBottomRight =
         blit.srcSize.isSome()
             ? blit.srcOffset + static_cast<glm::vec<3, std::int32_t>>(blit.srcSize.value())
@@ -100,33 +119,45 @@ inline void addToCb(vk::CommandBuffer buffer, const cmd::Blit& blit) {
             },
     };
 
+    // The Vulkan spec states: imageLayout must be VK_IMAGE_LAYOUT_SHARED_PRESENT_KHR,
+    //  VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL or VK_IMAGE_LAYOUT_GENERAL
+    //  (https://vulkan.lunarg.com/doc/view/1.4.370.0/linux/antora/spec/latest/chapters/clears.html#VUID-vkCmdClearColorImage-imageLayout-01394
+    TextureLayout initialLayout = blit.src.layout();
+    bool transitioned{false};
+    if (initialLayout != TextureLayout::TRANSFER_DST_OPTIMAL ||
+        initialLayout != TextureLayout::GENERAL) {
+        transitioned = true;
+        CommandBuffer rhiCB{buffer};
+        blit.src.transition(rhiCB, {.destLayout = TextureLayout::GENERAL});
+    }
+
     vk::BlitImageInfo2 blitInfo{
         .srcImage = blit.src.toVk(),
         .srcImageLayout = Convert::toVkLayout(blit.src.layout()),
         .dstImage = blit.dest.toVk(),
         .dstImageLayout = Convert::toVkLayout(blit.dest.layout()),
-        // TODO: make this an RHI type
         .regionCount = 1,
         .pRegions = &imageBlit,
+        // TODO: make this an RHI type
         .filter = vk::Filter::eLinear,
     };
 
     buffer.blitImage2(blitInfo);
+
+    if (transitioned) {
+        CommandBuffer rhiCB{buffer};
+        blit.src.transition(rhiCB, {.destLayout = initialLayout});
+    }
 }
 
 template <>
-inline void addToCb(vk::CommandBuffer buffer, const cmd::Draw &d) {
-    buffer.draw(
-        d.vertexCount,
-        d.instanceCount,
-        d.firstVertex,
-        d.firstInstance
-    );
+inline void addToCb(vk::CommandBuffer buffer, cmd::Draw d) {
+    buffer.draw(d.vertexCount, d.instanceCount, d.firstVertex, d.firstInstance);
 }
 
 template <>
-inline void addToCb(vk::CommandBuffer buffer, const cmd::BeginRendering &br) {
-    vk::Rect2D rect {
+inline void addToCb(vk::CommandBuffer buffer, cmd::BeginRendering br) {
+    vk::Rect2D rect{
         .offset = {0, 0},
         .extent = {br.color.extent().x, br.color.extent().y},
     };
@@ -143,7 +174,7 @@ inline void addToCb(vk::CommandBuffer buffer, const cmd::BeginRendering &br) {
     vk::RenderingAttachmentInfo depthAttachment = texToAttachment(br.depth);
     vk::RenderingAttachmentInfo stencilAttachment = texToAttachment(br.stencil);
 
-    vk::RenderingInfo renderInfo {
+    vk::RenderingInfo renderInfo{
         .renderArea = rect,
         .layerCount = 1,
         .colorAttachmentCount = 1,
@@ -156,7 +187,7 @@ inline void addToCb(vk::CommandBuffer buffer, const cmd::BeginRendering &br) {
 }
 
 template <>
-inline void addToCb(vk::CommandBuffer buffer, const cmd::EndRendering &er) {
+inline void addToCb(vk::CommandBuffer buffer, cmd::EndRendering er) {
     buffer.endRendering();
 }
 

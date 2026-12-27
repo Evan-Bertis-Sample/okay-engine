@@ -115,8 +115,8 @@ GraphicsPipeline::GraphicsPipeline(vk::Device device, const GraphicsPipelineDesc
     };
 
     auto dynamicStates = std::to_array<vk::DynamicState>({
-        vk::DynamicState::eScissorWithCount,
-        vk::DynamicState::eViewportWithCount,
+        vk::DynamicState::eScissor,
+        vk::DynamicState::eViewport,
     });
 
     vk::PipelineDynamicStateCreateInfo dynamic{
@@ -139,7 +139,12 @@ GraphicsPipeline::GraphicsPipeline(vk::Device device, const GraphicsPipelineDesc
             };
         });
 
-    vk::PipelineViewportStateCreateInfo viewportState{};
+    vk::PipelineViewportStateCreateInfo viewportState{
+        .viewportCount = 1,
+        .pViewports = nullptr, // ignored b/c viewport is dynamic
+        .scissorCount = 1,
+        .pScissors = nullptr, // ignored b/c scissor is dynamic
+    };
 
     vk::GraphicsPipelineCreateInfo gpCreateInfo{
         .pNext = &renderInfo,
