@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include <okay/rhi/command_buffer.hpp>
 #include <okay/rhi/program.hpp>
 #include <okay/rhi/texture.hpp>
 
@@ -248,6 +247,8 @@ struct GraphicsPipelineDescription {
     std::vector<Shader> stages;
 };
 
+class CommandBuffer;
+
 class GraphicsPipeline {
    public:
     GraphicsPipeline() {}
@@ -258,6 +259,8 @@ class GraphicsPipeline {
     vk::Pipeline toVk() const {
         return _vkPipeline;
     }
+
+    const GraphicsPipelineDescription &desc() const { return _desc; };
 
    private:
     GraphicsPipelineDescription _desc;

@@ -152,6 +152,7 @@ void TestRenderer::renderNextFrame() {
         cb, {.destLayout = rhi::TextureLayout::DEPTH_STENCIL_ATTACHMENT_OPTIMAL});
 
     cb.add(rhi::cmd::BeginRendering{
+        .gpDesc = _graphicsPipeline.desc(),
         .color = *_resources.colorHandle,
         .depth = *_resources.depthStencilHandle,
     });

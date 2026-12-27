@@ -3,6 +3,7 @@
 #include "vulkan/vulkan.hpp"
 
 #include <okay/rhi/vulkan/vk_convert.hpp>
+#include <okay/rhi/command_buffer.hpp>
 
 #include <algorithm>
 #include <stdexcept>

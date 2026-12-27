@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <okay/rhi/graphics_pipeline.hpp>
 #include <okay/rhi/texture.hpp>
 #include <okay/util/option.hpp>
 
@@ -43,6 +44,7 @@ struct BeginRendering {
     // TODO: support MSSA (need additional attachment of proper size)
     // probably make a structure over Texture that you can pass in some additional config
     // (and it will make the image for you!)
+    const GraphicsPipelineDescription& gpDesc;
     Texture color;
     Texture depth;
     Texture stencil;

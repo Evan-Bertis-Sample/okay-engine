@@ -8,6 +8,7 @@
 #include <okay/rhi/command_buffer.hpp>
 #include <okay/rhi/commands.hpp>
 #include <okay/rhi/texture.hpp>
+#include <okay/rhi/graphics_pipeline.hpp>
 #include <okay/rhi/vulkan/vk_convert.hpp>
 #include <okay/util/type.hpp>
 
@@ -217,17 +218,17 @@ inline void addToCb(vk::CommandBuffer buffer, cmd::BeginRendering br) {
         .extent = {br.color.extent().x, br.color.extent().y},
     };
 
-    auto texToAttachment = [](Texture texture) -> vk::RenderingAttachmentInfo {
+    auto texToAttachment = [](Texture texture, bool supported) -> vk::RenderingAttachmentInfo {
         return {
-            .imageView = texture.vkView(),
+            .imageView = supported ? texture.vkView() : VK_NULL_HANDLE,
             .imageLayout = Convert::toVkLayout(texture.layout()),
             .resolveMode = vk::ResolveModeFlagBits::eNone,
         };
     };
 
-    vk::RenderingAttachmentInfo colorAttachment = texToAttachment(br.color);
-    vk::RenderingAttachmentInfo depthAttachment = texToAttachment(br.depth);
-    vk::RenderingAttachmentInfo stencilAttachment = texToAttachment(br.stencil);
+    vk::RenderingAttachmentInfo colorAttachment = texToAttachment(br.color, true);
+    vk::RenderingAttachmentInfo depthAttachment = texToAttachment(br.depth, br.gpDesc.depthTest.enableDepthTest);
+    vk::RenderingAttachmentInfo stencilAttachment = texToAttachment(br.stencil, br.gpDesc.stencilTest.enableStencilTest);
 
     vk::RenderingInfo renderInfo{
         .renderArea = rect,
