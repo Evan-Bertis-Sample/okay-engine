@@ -257,7 +257,7 @@ inline void addToCb(vk::CommandBuffer buffer, cmd::CopyBuffer copy) {
         .size = static_cast<vk::DeviceSize>(copy.size.isSome() ? *copy.size : copy.src.size()),
     };
 
-    buffer.copyBuffer(copy.dest.toVk(), copy.src.toVk(), 1, &bCopy);
+    buffer.copyBuffer(copy.src.toVk(), copy.dest.toVk(), 1, &bCopy);
 }
 
 }  // namespace okay::rhi::vkimpl

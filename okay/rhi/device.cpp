@@ -231,16 +231,15 @@ Program RenderDevice::createProgram(const ProgramDescription& desc) {
     return Program(_vkDevice, desc);
 }
 
-void RenderDevice::immediateSubmit(std::function<RenderDevice::ImmediateSubmitContext> fn) {
+void RenderDevice::immediateSubmit(std::function<void(RenderDevice::ImmediateSubmitContext)> fn) {
     _imFence.reset();
     _imCb.reset();
-
     _imCb.begin(_vkGraphicsQueue);
-
     ImmediateSubmitContext context {
         .cb = _imCb
     };
     fn(context);
+    _imCb.end();
     _imCb.submit({}, {}, _imFence);
 }
 

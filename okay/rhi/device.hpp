@@ -66,7 +66,7 @@ class RenderDevice {
       CommandBuffer cb;
     };
 
-    void immediateSubmit(std::function<ImmediateSubmitContext> fn);
+    void immediateSubmit(std::function<void(ImmediateSubmitContext)> fn);
 
     // TODO: remove this
     vk::Queue getGraphicsQueue() const {

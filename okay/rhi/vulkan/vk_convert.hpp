@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "okay/rhi/buffer.hpp"
 #include "vulkan/vulkan.hpp"
 
 #include <okay/rhi/graphics_pipeline.hpp>
@@ -133,6 +134,10 @@ struct Convert {
 
     static inline vk::ShaderStageFlagBits toVkShaderStage(ShaderStage stage) {
         return static_cast<vk::ShaderStageFlagBits>(stage);
+    }
+
+    static inline vk::BufferUsageFlags toVkBufferSuage(BufferUsage usage) {
+        return static_cast<vk::BufferUsageFlags>(static_cast<std::uint32_t>(usage));
     }
 };
 

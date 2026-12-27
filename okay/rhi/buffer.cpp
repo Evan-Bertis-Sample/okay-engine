@@ -1,7 +1,7 @@
 #include "buffer.hpp"
 
 #include <okay/rhi/vma.hpp>
-
+#include <okay/rhi/vulkan/vk_command_impl.hpp>
 #include <vulkan/vulkan.hpp>
 
 namespace okay::rhi {
@@ -9,7 +9,7 @@ namespace okay::rhi {
 Buffer::Buffer(vk::Device device, VmaAllocator allocator, BufferDescription desc) : _desc(desc) {
     vk::BufferCreateInfo bufferCI{
         .size = desc.size,
-        .usage = static_cast<vk::BufferUsageFlags>(static_cast<std::uint32_t>(desc.usage)),
+        .usage = Convert::toVkBufferSuage(desc.usage),
         .sharingMode = vk::SharingMode::eExclusive,
     };
 
