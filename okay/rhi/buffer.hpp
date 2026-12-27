@@ -49,10 +49,8 @@ class Buffer {
         return _vkBuffer;
     }
 
-    bool setData(std::span<uint8_t> data, std::uint32_t offset);
-
-    template <typename T, std::size_t Extent>
-    bool setData(std::span<T, Extent> data, std::uint32_t offset = 0) {
+    template <typename T>
+    bool setData(std::span<T> data, std::uint32_t offset = 0) {
         return setData(data.data(), data.size_bytes(), offset);
     }
 

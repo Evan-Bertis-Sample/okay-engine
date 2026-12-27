@@ -18,6 +18,7 @@
 #include <okay/util/result.hpp>
 
 #include <vulkan/vulkan.hpp>
+#include <functional>
 
 namespace okay::rhi {
 
@@ -60,6 +61,13 @@ class RenderDevice {
     // Platform queries
     TextureFormat getDepthAttachmentFormat() const;
 
+    // utilities
+    struct ImmediateSubmitContext {
+      CommandBuffer cb;
+    };
+
+    void immediateSubmit(std::function<ImmediateSubmitContext> fn);
+
     // TODO: remove this
     vk::Queue getGraphicsQueue() const {
         return _vkGraphicsQueue;
@@ -76,6 +84,11 @@ class RenderDevice {
     bool _init{false};
     ObjectPool<Texture> _texturePool;
     ObjectPool<Buffer> _bufferPool;
+
+    // immediate submit bookkeeping (probably move this down the line!)
+    Fence _imFence;
+    CommandPool _imCbPool;
+    CommandBuffer _imCb;
 };
 
 }  // namespace okay::rhi

@@ -1,8 +1,6 @@
 #include "device.hpp"
 
-#include "okay/rhi/graphics_pipeline.hpp"
-#include "vulkan/vulkan.hpp"
-
+#include <okay/rhi/graphics_pipeline.hpp>
 #include <okay/platform/window.hpp>
 #include <okay/rhi/buffer.hpp>
 #include <okay/rhi/command_buffer.hpp>
@@ -13,6 +11,7 @@
 #include <okay/util/result.hpp>
 
 #include <vulkan/vulkan.hpp>
+#include <functional>
 
 VULKAN_HPP_DEFAULT_DISPATCH_LOADER_DYNAMIC_STORAGE
 
@@ -146,6 +145,13 @@ Failable RenderDevice::initialize() {
         return Failable::errorResult("Failed to initialize swapchain!", swapchainInitialized);
     }
 
+    _imCbPool = createCommandPool({
+        .numBuffers = 1,
+        .queueFamilyIndex = queueFamilyIndex,
+    });
+    _imCb = _imCbPool.getBuffer(0);
+    _imFence = createFence();
+
     _init = true;
 
     return Failable::ok();
@@ -223,6 +229,19 @@ GraphicsPipeline RenderDevice::createGraphicsPipeline(const GraphicsPipelineDesc
 
 Program RenderDevice::createProgram(const ProgramDescription& desc) {
     return Program(_vkDevice, desc);
+}
+
+void RenderDevice::immediateSubmit(std::function<RenderDevice::ImmediateSubmitContext> fn) {
+    _imFence.reset();
+    _imCb.reset();
+
+    _imCb.begin(_vkGraphicsQueue);
+
+    ImmediateSubmitContext context {
+        .cb = _imCb
+    };
+    fn(context);
+    _imCb.submit({}, {}, _imFence);
 }
 
 }  // namespace okay::rhi

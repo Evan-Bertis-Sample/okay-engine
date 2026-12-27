@@ -41,10 +41,6 @@ Buffer::Buffer(vk::Device device, VmaAllocator allocator, BufferDescription desc
         &_vmaAllocInfo);
 }
 
-bool Buffer::setData(std::span<uint8_t> data, std::uint32_t offset) {
-    return setData(data.data(), data.size(), offset);
-}
-
 bool Buffer::setData(const void* data, std::uint32_t size, std::uint32_t offset) {
     if (_desc.memoryAccess == BufferMemoryAccess::GPU_ONLY)
         return false;

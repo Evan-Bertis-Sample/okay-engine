@@ -1,15 +1,15 @@
 #include "test_renderer.hpp"
 
-#include "okay/core/asset/generic/program_loader.hpp"
-#include "okay/rhi/commands.hpp"
-#include "okay/rhi/synchronization.hpp"
-
 #include <okay/core/asset/asset_util.hpp>
 #include <okay/core/engine/engine.hpp>
 #include <okay/rhi/buffer.hpp>
+#include <okay/rhi/commands.hpp>
+#include <okay/rhi/device.hpp>
+#include <okay/rhi/synchronization.hpp>
 #include <okay/rhi/texture.hpp>
 
 #include <GLFW/glfw3.h>
+#include <functional>
 #include <span>
 #include <stdexcept>
 
@@ -53,17 +53,41 @@ void TestRenderer::initialize() {
     _resources.vertexBuffer = _device.createBuffer({
         .size = data.vertices.size() * sizeof(MeshVertex),
         .usage = rhi::BufferUsage::VERTEX | rhi::BufferUsage::TRANSFER_DEST,
-        .memoryAccess = rhi::BufferMemoryAccess::CPU_UPLOAD,
+        .memoryAccess = rhi::BufferMemoryAccess::GPU_ONLY,
     });
-    _resources.vertexBuffer->setData(std::span(data.vertices), 0);
-
     // Index buffer
     _resources.indexBuffer = _device.createBuffer({
         .size = data.indices.size() * sizeof(data.indices[0]),
         .usage = rhi::BufferUsage::VERTEX | rhi::BufferUsage::TRANSFER_DEST,
-        .memoryAccess = rhi::BufferMemoryAccess::CPU_UPLOAD,
+        .memoryAccess = rhi::BufferMemoryAccess::GPU_ONLY,
     });
-    _resources.indexBuffer->setData(std::span(data.indices), 0);
+
+    _device.immediateSubmit([&](rhi::RenderDevice::ImmediateSubmitContext ctx) {
+        std::uint32_t vertexSize = data.vertices.size() * sizeof(MeshVertex);
+        std::uint32_t indicesSize = data.indices.size() * sizeof(data.indices[0]);
+
+        rhi::BufferHandle staging = _device.createBuffer({
+            .size = vertexSize + indicesSize,
+            .usage = rhi::BufferUsage::TRANSFER_SRC | rhi::BufferUsage::TRANSFER_DEST,
+            .memoryAccess = rhi::BufferMemoryAccess::CPU_UPLOAD,
+        });
+
+        staging->setData<MeshVertex>(data.vertices, 0);
+        staging->setData<std::uint32_t>(data.indices, vertexSize);
+
+        ctx.cb.add(rhi::cmd::CopyBuffer{
+            .src = *staging,
+            .dest = *_resources.vertexBuffer,
+            .size = vertexSize,
+        });
+
+        ctx.cb.add(rhi::cmd::CopyBuffer{
+            .src = *staging,
+            .dest = *_resources.indexBuffer,
+            .srcOffset = vertexSize,
+            .size = indicesSize,
+        });
+    });
 
     // per frame resources
     for (std::size_t frameIdx = 0; frameIdx < _frameResources.size(); frameIdx++) {
@@ -87,14 +111,14 @@ void TestRenderer::initialize() {
     };
 
     _graphicsPipeline = _device.createGraphicsPipeline({
-        .rasterizer = {
-            .config = rhi::TriangleRasterizerConfig{
-                .cullMode = rhi::CullMode::NONE,
+        .rasterizer =
+            {
+                .config =
+                    rhi::TriangleRasterizerConfig{
+                        .cullMode = rhi::CullMode::NONE,
+                    },
             },
-        },
-        .depthTest = {
-            .enableDepthTest = false
-        },
+        .depthTest = {.enableDepthTest = false},
         .colorFormat = _resources.colorHandle->format(),
         .depthStencilFormat = _resources.depthStencilHandle->format(),
         .stages = stages,

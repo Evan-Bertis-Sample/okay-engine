@@ -72,8 +72,8 @@ struct Draw {
 struct CopyBuffer {
     Buffer src;
     Buffer dest;
-    std::uint32_t srcOffset;
-    std::uint32_t destOffset;
+    std::uint32_t srcOffset{0};
+    std::uint32_t destOffset{0};
     Option<std::uint32_t> size;
 };
 
