@@ -204,14 +204,14 @@ struct ColorComponentMask {
 
 struct ColorBlendConfig {
     bool enableBlending{false};
-    BlendFactor srcColorBlend{BlendFactor::ZERO};
+    BlendFactor srcColorBlend{BlendFactor::ONE};
     BlendFactor destColorBlend{BlendFactor::ZERO};
     BlendOp blendOp{BlendOp::ADD};
-    BlendFactor srcAlphaBlend{BlendFactor::ZERO};
+    BlendFactor srcAlphaBlend{BlendFactor::ONE};
     BlendFactor destAlphaBlend{BlendFactor::ZERO};
     BlendOp alphaBlendOp{BlendOp::ADD};
     ColorComponentMask mask{};
-    bool enableLogicOp;
+    bool enableLogicOp{false};
     LogicOp logicOp{LogicOp::COPY};
 };
 

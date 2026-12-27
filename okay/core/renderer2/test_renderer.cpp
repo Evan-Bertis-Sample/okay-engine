@@ -87,6 +87,14 @@ void TestRenderer::initialize() {
     };
 
     _graphicsPipeline = _device.createGraphicsPipeline({
+        .rasterizer = {
+            .config = rhi::TriangleRasterizerConfig{
+                .cullMode = rhi::CullMode::NONE,
+            },
+        },
+        .depthTest = {
+            .enableDepthTest = false
+        },
         .colorFormat = _resources.colorHandle->format(),
         .depthStencilFormat = _resources.depthStencilHandle->format(),
         .stages = stages,
