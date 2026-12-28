@@ -5,12 +5,11 @@
 
 #pragma once
 
-#include "okay/rhi/buffer.hpp"
-#include "vulkan/vulkan.hpp"
-
 #include <okay/rhi/graphics_pipeline.hpp>
 #include <okay/rhi/program.hpp>
 #include <okay/rhi/texture.hpp>
+#include <okay/rhi/buffer.hpp>
+#include <okay/rhi/types.hpp>
 
 #include <vulkan/vulkan.hpp>
 
@@ -138,6 +137,10 @@ struct Convert {
 
     static inline vk::BufferUsageFlags toVkBufferSuage(BufferUsage usage) {
         return static_cast<vk::BufferUsageFlags>(static_cast<std::uint32_t>(usage));
+    }
+
+    static inline vk::IndexType toVkIndexType(IndexType type) {
+        return static_cast<vk::IndexType>(type);
     }
 };
 

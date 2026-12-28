@@ -2,16 +2,17 @@
 
 #include <okay/core/asset/asset_util.hpp>
 #include <okay/core/engine/engine.hpp>
+#include <okay/core/renderer/mesh.hpp>
 #include <okay/rhi/buffer.hpp>
 #include <okay/rhi/commands.hpp>
 #include <okay/rhi/device.hpp>
 #include <okay/rhi/synchronization.hpp>
 #include <okay/rhi/texture.hpp>
+#include <okay/rhi/types.hpp>
 
 #include <GLFW/glfw3.h>
 #include <functional>
 #include <span>
-#include <stdexcept>
 
 namespace okay {
 
@@ -58,7 +59,7 @@ void TestRenderer::initialize() {
     // Index buffer
     _resources.indexBuffer = _device.createBuffer({
         .size = data.indices.size() * sizeof(data.indices[0]),
-        .usage = rhi::BufferUsage::VERTEX | rhi::BufferUsage::TRANSFER_DEST,
+        .usage = rhi::BufferUsage::INDEX | rhi::BufferUsage::TRANSFER_DEST,
         .memoryAccess = rhi::BufferMemoryAccess::GPU_ONLY,
     });
 
@@ -164,6 +165,11 @@ void TestRenderer::renderNextFrame() {
     cb.reset();
     cb.begin(_device.getGraphicsQueue());
 
+    cb.add(rhi::cmd::BindVertexBuffer{.vertexBuffer = *_resources.vertexBuffer});
+
+    cb.add(rhi::cmd::BindIndexBuffer{
+        .indexBuffer = *_resources.indexBuffer, .type = rhi::IndexType::UINT32});
+
     _resources.colorHandle->transition(cb, {.destLayout = rhi::TextureLayout::GENERAL});
     cb.add(rhi::cmd::ClearColor{
         .texture = *_resources.colorHandle,
@@ -191,10 +197,11 @@ void TestRenderer::renderNextFrame() {
         .width = _device.window.width(),
         .height = _device.window.height(),
     });
-    cb.add(rhi::cmd::Draw{
-        .vertexCount = 3,
+    cb.add(rhi::cmd::DrawIndexed{
+        .vertexCount =
+            static_cast<std::uint32_t>(_resources.vertexBuffer->size() / sizeof(MeshVertex)),
         .instanceCount = 1,
-        .firstVertex = 0,
+        .firstIndex = 0,
         .firstInstance = 0,
     });
     cb.add(rhi::cmd::EndRendering{});

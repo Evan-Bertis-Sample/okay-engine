@@ -8,6 +8,7 @@
 #include <okay/rhi/buffer.hpp>
 #include <okay/rhi/graphics_pipeline.hpp>
 #include <okay/rhi/texture.hpp>
+#include <okay/rhi/types.hpp>
 #include <okay/util/option.hpp>
 
 #include <cstdint>
@@ -62,10 +63,11 @@ struct Blit {
     Option<glm::vec<3, std::uint32_t>> destSize;
 };
 
-struct Draw {
+struct DrawIndexed {
     std::uint32_t vertexCount;
     std::uint32_t instanceCount;
-    std::uint32_t firstVertex;
+    std::uint32_t firstIndex;
+    std::int32_t vertexOffset{0};
     std::uint32_t firstInstance;
 };
 
@@ -75,6 +77,15 @@ struct CopyBuffer {
     std::uint32_t srcOffset{0};
     std::uint32_t destOffset{0};
     Option<std::uint32_t> size;
+};
+
+struct BindVertexBuffer {
+    Buffer vertexBuffer;
+};
+
+struct BindIndexBuffer {
+    Buffer indexBuffer;
+    IndexType type{IndexType::UINT32};
 };
 
 }  // namespace okay::rhi::cmd
@@ -88,10 +99,12 @@ using Command =
         cmd::SetClip,
         cmd::ClearColor,
         cmd::Blit,
-        cmd::Draw,
+        cmd::DrawIndexed,
         cmd::BeginRendering,
         cmd::EndRendering,
-        cmd::CopyBuffer
+        cmd::CopyBuffer,
+        cmd::BindVertexBuffer,
+        cmd::BindIndexBuffer
     >;
 //clang-format on
 

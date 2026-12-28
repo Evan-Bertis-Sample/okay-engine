@@ -207,8 +207,8 @@ inline void addToCb(vk::CommandBuffer buffer, cmd::Blit blit) {
 }
 
 template <>
-inline void addToCb(vk::CommandBuffer buffer, cmd::Draw d) {
-    buffer.draw(d.vertexCount, d.instanceCount, d.firstVertex, d.firstInstance);
+inline void addToCb(vk::CommandBuffer buffer, cmd::DrawIndexed d) {
+    buffer.draw(d.vertexCount, d.instanceCount, d.firstIndex, d.firstInstance);
 }
 
 template <>
@@ -259,5 +259,18 @@ inline void addToCb(vk::CommandBuffer buffer, cmd::CopyBuffer copy) {
 
     buffer.copyBuffer(copy.src.toVk(), copy.dest.toVk(), 1, &bCopy);
 }
+
+template <>
+inline void addToCb(vk::CommandBuffer buffer, cmd::BindVertexBuffer bind) {
+    vk::Buffer vert = bind.vertexBuffer.toVk();
+    vk::DeviceSize offsets[] = {0};
+    buffer.bindVertexBuffers(0, 1, &vert, offsets);
+}
+
+template <>
+inline void addToCb(vk::CommandBuffer buffer, cmd::BindIndexBuffer bind) {
+    buffer.bindIndexBuffer(bind.indexBuffer.toVk(), vk::DeviceSize{0}, Convert::toVkIndexType(bind.type));
+}
+
 
 }  // namespace okay::rhi::vkimpl
