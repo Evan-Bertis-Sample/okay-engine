@@ -21,6 +21,10 @@ struct TestRendererSettings {
     WindowConfig surfaceConfig;
 };
 
+struct TestPushConstants {
+    glm::mat4 renderMatrix;
+};
+
 class TestRenderer : public System<SystemScope::ENGINE> {
    public:
     TestRenderer(TestRendererSettings settings)

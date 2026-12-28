@@ -11,6 +11,9 @@
 #include <okay/rhi/types.hpp>
 
 #include <GLFW/glfw3.h>
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include <functional>
 #include <span>
 
@@ -197,6 +200,15 @@ void TestRenderer::renderNextFrame() {
         .width = _device.window.width(),
         .height = _device.window.height(),
     });
+    cb.add(rhi::cmd::PushConstant{
+        TestPushConstants {
+            .renderMatrix =
+                glm::ortho(-1.0f, 1.0f, -1.0f, 1.0f,  0.1f, 1000.0f) *
+                glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, 10.0f))
+        },
+        0
+    });
+
     cb.add(rhi::cmd::DrawIndexed{
         .vertexCount =
             static_cast<std::uint32_t>(_resources.vertexBuffer->size() / sizeof(MeshVertex)),
