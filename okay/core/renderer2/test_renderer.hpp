@@ -14,6 +14,7 @@
 #include <okay/rhi/device.hpp>
 #include <okay/rhi/graphics_pipeline.hpp>
 #include <okay/rhi/synchronization.hpp>
+#include <okay/rhi/descriptor.hpp>
 
 namespace okay {
 
@@ -43,6 +44,7 @@ class TestRenderer : public System<SystemScope::ENGINE> {
     TestRendererSettings _settings;
     rhi::RenderDevice _device;
     rhi::GraphicsPipeline _graphicsPipeline;
+    rhi::DescriptorAllocator _descriptorAllocator;
 
     struct RenderResources {
         rhi::TextureHandle colorHandle;

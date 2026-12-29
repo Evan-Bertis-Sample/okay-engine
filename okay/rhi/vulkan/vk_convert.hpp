@@ -10,6 +10,7 @@
 #include <okay/rhi/texture.hpp>
 #include <okay/rhi/buffer.hpp>
 #include <okay/rhi/types.hpp>
+#include <okay/rhi/descriptor.hpp>
 
 #include <vulkan/vulkan.hpp>
 
@@ -141,6 +142,10 @@ struct Convert {
 
     static inline vk::IndexType toVkIndexType(IndexType type) {
         return static_cast<vk::IndexType>(type);
+    }
+
+    static inline vk::DescriptorType toVkDescriptorType(DescriptorType type) {
+        return static_cast<vk::DescriptorType>(type);
     }
 };
 
