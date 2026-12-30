@@ -87,7 +87,7 @@ GraphicsPipeline::GraphicsPipeline(vk::Device device, const GraphicsPipelineDesc
         .pPushConstantRanges = nullptr,
     };
 
-    vk::PipelineLayout layout = device.createPipelineLayout(layoutCI);
+    _vkLayout = device.createPipelineLayout(layoutCI);
 
     vk::PipelineDepthStencilStateCreateInfo depthStencil{
         .depthTestEnable = desc.depthTest.enableDepthTest,
@@ -161,7 +161,7 @@ GraphicsPipeline::GraphicsPipeline(vk::Device device, const GraphicsPipelineDesc
         .pDepthStencilState = &depthStencil,
         .pColorBlendState = &colorBlendState,
         .pDynamicState = &dynamic,
-        .layout = layout,
+        .layout = _vkLayout,
         .renderPass = {},          // TODO
         .basePipelineHandle = {},  // TODO
         .basePipelineIndex = {},   // TODO

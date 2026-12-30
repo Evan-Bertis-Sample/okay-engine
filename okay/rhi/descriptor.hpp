@@ -5,9 +5,10 @@
 
 #pragma once
 
+#include <okay/rhi/graphics_pipeline.hpp>
+
 #include <cstdint>
 #include <vulkan/vulkan.hpp>
-#include <okay/rhi/graphics_pipeline.hpp>
 
 namespace okay::rhi {
 
@@ -57,7 +58,6 @@ class DescriptorLayout {
 
 class DescriptorSet {
    public:
-
     DescriptorSet() {}
     DescriptorSet(vk::DescriptorSet vkDSet) : _vkDescriptorSet(vkDSet) {}
 

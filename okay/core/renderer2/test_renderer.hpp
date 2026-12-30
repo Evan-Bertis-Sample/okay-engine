@@ -11,10 +11,10 @@
 #include <okay/core/engine/system.hpp>
 #include <okay/platform/window.hpp>
 #include <okay/rhi/command_buffer.hpp>
+#include <okay/rhi/descriptor.hpp>
 #include <okay/rhi/device.hpp>
 #include <okay/rhi/graphics_pipeline.hpp>
 #include <okay/rhi/synchronization.hpp>
-#include <okay/rhi/descriptor.hpp>
 
 namespace okay {
 

@@ -1,17 +1,17 @@
 #include "device.hpp"
 
-#include <okay/rhi/graphics_pipeline.hpp>
 #include <okay/platform/window.hpp>
 #include <okay/rhi/buffer.hpp>
 #include <okay/rhi/command_buffer.hpp>
+#include <okay/rhi/graphics_pipeline.hpp>
 #include <okay/rhi/swapchain.hpp>
 #include <okay/rhi/synchronization.hpp>
 #include <okay/rhi/texture.hpp>
 #include <okay/rhi/vma.hpp>
 #include <okay/util/result.hpp>
 
-#include <vulkan/vulkan.hpp>
 #include <functional>
+#include <vulkan/vulkan.hpp>
 
 VULKAN_HPP_DEFAULT_DISPATCH_LOADER_DYNAMIC_STORAGE
 
@@ -235,9 +235,7 @@ void RenderDevice::immediateSubmit(std::function<void(RenderDevice::ImmediateSub
     _imFence.reset();
     _imCb.reset();
     _imCb.begin(_vkGraphicsQueue);
-    ImmediateSubmitContext context {
-        .cb = _imCb
-    };
+    ImmediateSubmitContext context{.cb = _imCb};
     fn(context);
     _imCb.end();
     _imCb.submit({}, {}, _imFence);

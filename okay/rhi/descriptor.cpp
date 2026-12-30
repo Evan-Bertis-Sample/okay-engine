@@ -22,7 +22,7 @@ DescriptorLayout::DescriptorLayout(vk::Device device, DescriptorLayoutDescriptio
             };
         });
 
-    vk::DescriptorSetLayoutCreateInfo dsCreateInfo {
+    vk::DescriptorSetLayoutCreateInfo dsCreateInfo{
         // TODO: expose the relevant flags to description
         .flags = static_cast<vk::DescriptorSetLayoutCreateFlags>(0),
         .bindingCount = static_cast<std::uint32_t>(vkBindings.size()),

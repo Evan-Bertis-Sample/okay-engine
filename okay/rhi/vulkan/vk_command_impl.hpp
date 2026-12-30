@@ -269,13 +269,13 @@ inline void addToCb(vk::CommandBuffer buffer, cmd::BindVertexBuffer bind) {
 
 template <>
 inline void addToCb(vk::CommandBuffer buffer, cmd::BindIndexBuffer bind) {
-    buffer.bindIndexBuffer(bind.indexBuffer.toVk(), vk::DeviceSize{0}, Convert::toVkIndexType(bind.type));
+    buffer.bindIndexBuffer(
+        bind.indexBuffer.toVk(), vk::DeviceSize{0}, Convert::toVkIndexType(bind.type));
 }
 
 template <>
 inline void addToCb(vk::CommandBuffer buffer, cmd::PushConstant push) {
     // TODO: need to pass in layout somehow...
 };
-
 
 }  // namespace okay::rhi::vkimpl

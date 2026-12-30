@@ -5,12 +5,12 @@
 
 #pragma once
 
+#include <okay/rhi/buffer.hpp>
+#include <okay/rhi/descriptor.hpp>
 #include <okay/rhi/graphics_pipeline.hpp>
 #include <okay/rhi/program.hpp>
 #include <okay/rhi/texture.hpp>
-#include <okay/rhi/buffer.hpp>
 #include <okay/rhi/types.hpp>
-#include <okay/rhi/descriptor.hpp>
 
 #include <vulkan/vulkan.hpp>
 

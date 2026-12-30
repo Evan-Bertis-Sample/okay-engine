@@ -231,6 +231,21 @@ struct MultiSampleConfig {
     MultiSampleCount count{MultiSampleCount::COUNT_1};
 };
 
+// Layout
+
+class PipelineLayout {
+   public:
+    PipelineLayout() {}
+    PipelineLayout(vk::PipelineLayout layout) : _layout(layout) {};
+
+    vk::PipelineLayout toVk() const {
+        return _layout;
+    }
+
+   private:
+    vk::PipelineLayout _layout;
+};
+
 // Graphics pipeline
 
 struct GraphicsPipelineDescription {
@@ -255,6 +270,9 @@ class GraphicsPipeline {
     GraphicsPipeline(vk::Device device, const GraphicsPipelineDescription& desc);
 
     void bind(CommandBuffer& cb);
+    PipelineLayout getLayout() {
+        return PipelineLayout(_vkLayout);
+    }
 
     vk::Pipeline toVk() const {
         return _vkPipeline;
@@ -267,6 +285,7 @@ class GraphicsPipeline {
    private:
     GraphicsPipelineDescription _desc;
     vk::Pipeline _vkPipeline;
+    vk::PipelineLayout _vkLayout;
 };
 
 }  // namespace okay::rhi

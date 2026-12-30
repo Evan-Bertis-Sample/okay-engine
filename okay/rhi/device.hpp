@@ -17,8 +17,8 @@
 #include <okay/util/object_pool.hpp>
 #include <okay/util/result.hpp>
 
-#include <vulkan/vulkan.hpp>
 #include <functional>
+#include <vulkan/vulkan.hpp>
 
 namespace okay::rhi {
 
@@ -63,7 +63,7 @@ class RenderDevice {
 
     // utilities
     struct ImmediateSubmitContext {
-      CommandBuffer cb;
+        CommandBuffer cb;
     };
 
     void immediateSubmit(std::function<void(ImmediateSubmitContext)> fn);
