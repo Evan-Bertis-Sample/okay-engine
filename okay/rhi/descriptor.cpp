@@ -1,27 +1,54 @@
 #include "descriptor.hpp"
 
+#include <okay/rhi/vulkan/vk_convert.hpp>
+
 #include <algorithm>
 #include <vulkan/vulkan.hpp>
-#include <okay/rhi/vulkan/vk_convert.hpp>
 
 namespace okay::rhi {
 
-DescriptorAllocator::DescriptorAllocator(vk::Device device, DescriptorAllocatorDescription desc) : _device(device) {
+DescriptorLayout::DescriptorLayout(vk::Device device, DescriptorLayoutDescription desc) {
+    std::vector<vk::DescriptorSetLayoutBinding> vkBindings;
+    vkBindings.reserve(desc.bindings.size());
+    std::transform(desc.bindings.begin(),
+        desc.bindings.end(),
+        std::back_inserter(vkBindings),
+        [desc](const DescriptorLayoutDescription::Binding& bind) -> vk::DescriptorSetLayoutBinding {
+            return vk::DescriptorSetLayoutBinding{
+                .binding = bind.binding,
+                .descriptorType = Convert::toVkDescriptorType(bind.type),
+                .descriptorCount = 1,
+                .stageFlags = Convert::toVkShaderStage(desc.stage),
+            };
+        });
+
+    vk::DescriptorSetLayoutCreateInfo dsCreateInfo {
+        // TODO: expose the relevant flags to description
+        .flags = static_cast<vk::DescriptorSetLayoutCreateFlags>(0),
+        .bindingCount = static_cast<std::uint32_t>(vkBindings.size()),
+        .pBindings = vkBindings.data(),
+    };
+
+    auto res = device.createDescriptorSetLayout(&dsCreateInfo, nullptr, &_vkLayout);
+
+    if (res != vk::Result::eSuccess) {
+        throw std::runtime_error("Failed to create descriptor layout!");
+    }
+}
+
+DescriptorAllocator::DescriptorAllocator(vk::Device device, DescriptorAllocatorDescription desc)
+    : _device(device) {
     std::vector<vk::DescriptorPoolSize> poolSizes;
     poolSizes.reserve(desc.pools.size());
-    std::transform(
-        desc.pools.begin(),
+    std::transform(desc.pools.begin(),
         desc.pools.end(),
         std::back_inserter(poolSizes),
         [](DescriptorAllocatorDescription::PoolDescription p) -> vk::DescriptorPoolSize {
-            return vk::DescriptorPoolSize {
-                .type = Convert::toVkDescriptorType(p.type),
-                .descriptorCount = p.poolSize
-            };
-        }
-    );
+            return vk::DescriptorPoolSize{
+                .type = Convert::toVkDescriptorType(p.type), .descriptorCount = p.poolSize};
+        });
 
-    vk::DescriptorPoolCreateInfo dpCreateInfo {
+    vk::DescriptorPoolCreateInfo dpCreateInfo{
         .flags = static_cast<vk::DescriptorPoolCreateFlags>(0),
         .poolSizeCount = static_cast<std::uint32_t>(poolSizes.size()),
         .pPoolSizes = poolSizes.data(),
@@ -52,4 +79,4 @@ DescriptorSet DescriptorAllocator::allocate(DescriptorLayout layout) {
     return DescriptorSet(set);
 }
 
-} // namespace okay::rhi
+}  // namespace okay::rhi

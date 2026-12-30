@@ -7,6 +7,7 @@
 
 #include <cstdint>
 #include <vulkan/vulkan.hpp>
+#include <okay/rhi/graphics_pipeline.hpp>
 
 namespace okay::rhi {
 
@@ -32,8 +33,19 @@ struct DescriptorAllocatorDescription {
     std::span<PoolDescription> pools;
 };
 
+struct DescriptorLayoutDescription {
+    struct Binding {
+        DescriptorType type;
+        std::uint32_t binding;
+    };
+
+    std::span<Binding> bindings;
+    ShaderStage stage;
+};
+
 class DescriptorLayout {
    public:
+    DescriptorLayout(vk::Device, DescriptorLayoutDescription desc);
 
     vk::DescriptorSetLayout toVk() const {
         return _vkLayout;
