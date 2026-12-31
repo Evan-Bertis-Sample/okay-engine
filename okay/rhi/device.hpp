@@ -13,6 +13,7 @@
 #include <okay/rhi/synchronization.hpp>
 #include <okay/rhi/texture.hpp>
 #include <okay/rhi/vma.hpp>
+#include <okay/rhi/descriptor.hpp>
 #include <okay/util/logger.hpp>
 #include <okay/util/object_pool.hpp>
 #include <okay/util/result.hpp>
@@ -53,6 +54,8 @@ class RenderDevice {
     CommandPool createCommandPool(const CommandPoolDescription& desc);
     GraphicsPipeline createGraphicsPipeline(const GraphicsPipelineDescription& desc);
     Program createProgram(const ProgramDescription& desc);
+    DescriptorAllocator createDescriptorAllocator(const DescriptorAllocatorDescription& desc);
+    DescriptorLayout createDescriptorLayout(const DescriptorLayoutDescription& desc);
 
     // TODO: create a higher-level synchronization primitive in the vein of other RHIs
     Fence createFence(const FenceDescription& desc = {});

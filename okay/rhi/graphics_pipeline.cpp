@@ -80,11 +80,37 @@ GraphicsPipeline::GraphicsPipeline(vk::Device device, const GraphicsPipelineDesc
         .alphaToOneEnable = false,
     };
 
+    std::vector<vk::DescriptorSetLayout> dsLayouts;
+    dsLayouts.reserve(desc.layouts.size());
+    std::transform(
+        desc.layouts.begin(),
+        desc.layouts.end(),
+        std::back_inserter(dsLayouts),
+        [](const DescriptorLayout &dLayout) -> vk::DescriptorSetLayout {
+            return dLayout.toVk();
+        }
+    );
+
+    std::vector<vk::PushConstantRange> pcRanges;
+    dsLayouts.reserve(desc.pushConstants.size());
+    std::transform(
+        desc.pushConstants.begin(),
+        desc.pushConstants.end(),
+        std::back_inserter(pcRanges),
+        [](const PushConstantDesc & pcDesc) -> vk::PushConstantRange {
+            return vk::PushConstantRange {
+                .stageFlags = Convert::toVkShaderStage(pcDesc.stage),
+                .offset = pcDesc.offset,
+                .size = pcDesc.size,
+            };
+        }
+    );
+
     vk::PipelineLayoutCreateInfo layoutCI{
-        .setLayoutCount = 0,
-        .pSetLayouts = nullptr,
-        .pushConstantRangeCount = 0,
-        .pPushConstantRanges = nullptr,
+        .setLayoutCount = static_cast<std::uint32_t>(desc.layouts.size()),
+        .pSetLayouts = dsLayouts.data(),
+        .pushConstantRangeCount = static_cast<std::uint32_t>(desc.pushConstants.size()),
+        .pPushConstantRanges = pcRanges.data(),
     };
 
     _vkLayout = device.createPipelineLayout(layoutCI);

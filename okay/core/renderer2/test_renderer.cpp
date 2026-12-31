@@ -107,6 +107,14 @@ void TestRenderer::initialize() {
         _presentSemaphores.push_back(_device.createSemaphore());
     }
 
+    std::vector<rhi::DescriptorAllocatorDescription::PoolDescription> pools = {
+        rhi::DescriptorAllocatorDescription::PoolDescription{
+            .type = rhi::DescriptorType::UNIFORM_BUFFER, .poolSize = 10}};
+
+    _descriptorAllocator = _device.createDescriptorAllocator({
+        .pools = pools,
+    });
+
     std::vector<rhi::Shader> stages{
         load::engineShader(
             "shaders/vk_guide", {.device = &_device, .stage = rhi::ShaderStage::VERTEX}),
@@ -126,6 +134,11 @@ void TestRenderer::initialize() {
         .colorFormat = _resources.colorHandle->format(),
         .depthStencilFormat = _resources.depthStencilHandle->format(),
         .stages = stages,
+        .layouts = {},
+        .pushConstants =
+            std::vector<rhi::PushConstantDesc>{
+                rhi::PushConstantDesc::fromType<TestPushConstants>(rhi::ShaderStage::VERTEX),
+            },
     });
 }
 
@@ -205,7 +218,10 @@ void TestRenderer::renderNextFrame() {
         .renderMatrix = glm::ortho(-1.0f, 1.0f, -1.0f, 1.0f, 0.1f, 1000.0f) *
                         glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, 10.0f))};
 
-    cb.add(rhi::cmd::PushConstant{.data = rhi::cmd::PushConstantPayload(pushConstantData, 0)});
+    cb.add(rhi::cmd::PushConstant {
+        .data = rhi::PushConstantPayload(pushConstantData, 0), .stage = rhi::ShaderStage::VERTEX,
+        .layout = _graphicsPipeline.getLayout(),
+    });
 
     cb.add(rhi::cmd::DrawIndexed{
         .vertexCount =

@@ -7,6 +7,7 @@
 
 #include <okay/rhi/program.hpp>
 #include <okay/rhi/texture.hpp>
+#include <okay/rhi/descriptor.hpp>
 
 #include <cstdint>
 #include <variant>
@@ -260,6 +261,8 @@ struct GraphicsPipelineDescription {
     TextureFormat depthStencilFormat{TextureFormat::D24_UNORM_S8_UINT};
 
     std::vector<Shader> stages;
+    std::vector<DescriptorLayout> layouts;
+    std::vector<PushConstantDesc> pushConstants;
 };
 
 class CommandBuffer;
@@ -270,6 +273,7 @@ class GraphicsPipeline {
     GraphicsPipeline(vk::Device device, const GraphicsPipelineDescription& desc);
 
     void bind(CommandBuffer& cb);
+
     PipelineLayout getLayout() {
         return PipelineLayout(_vkLayout);
     }

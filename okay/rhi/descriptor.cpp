@@ -3,6 +3,8 @@
 #include <okay/rhi/vulkan/vk_convert.hpp>
 
 #include <algorithm>
+#include <numeric>
+#include <ranges>
 #include <vulkan/vulkan.hpp>
 
 namespace okay::rhi {
@@ -40,16 +42,21 @@ DescriptorAllocator::DescriptorAllocator(vk::Device device, DescriptorAllocatorD
     : _device(device) {
     std::vector<vk::DescriptorPoolSize> poolSizes;
     poolSizes.reserve(desc.pools.size());
+    std::uint32_t maxSets = 0;
     std::transform(desc.pools.begin(),
         desc.pools.end(),
         std::back_inserter(poolSizes),
-        [](DescriptorAllocatorDescription::PoolDescription p) -> vk::DescriptorPoolSize {
+        [&maxSets](DescriptorAllocatorDescription::PoolDescription p) -> vk::DescriptorPoolSize {
+            // ugly but easy
+            maxSets += p.poolSize;
             return vk::DescriptorPoolSize{
-                .type = Convert::toVkDescriptorType(p.type), .descriptorCount = p.poolSize};
+                .type = Convert::toVkDescriptorType(p.type), .descriptorCount = p.poolSize,
+            };
         });
 
     vk::DescriptorPoolCreateInfo dpCreateInfo{
         .flags = static_cast<vk::DescriptorPoolCreateFlags>(0),
+        .maxSets = maxSets,
         .poolSizeCount = static_cast<std::uint32_t>(poolSizes.size()),
         .pPoolSizes = poolSizes.data(),
     };

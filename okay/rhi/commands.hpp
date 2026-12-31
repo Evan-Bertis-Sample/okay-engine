@@ -6,6 +6,7 @@
 #pragma once
 
 #include <okay/rhi/buffer.hpp>
+#include <okay/rhi/descriptor.hpp>
 #include <okay/rhi/graphics_pipeline.hpp>
 #include <okay/rhi/texture.hpp>
 #include <okay/rhi/types.hpp>
@@ -13,7 +14,6 @@
 
 #include <cstdint>
 #include <glm/glm.hpp>
-#include <type_traits>
 
 namespace okay::rhi::cmd {
 
@@ -89,20 +89,6 @@ struct BindIndexBuffer {
     IndexType type{IndexType::UINT32};
 };
 
-struct PushConstantPayload {
-    // guaranteed minimum according to Vulkan spec
-    static constexpr std::size_t MAX_PUSH_CONSTANT_SIZE = 128;
-    std::array<std::uint8_t, MAX_PUSH_CONSTANT_SIZE> data;
-    std::uint32_t offset;
-
-    template <typename T>
-    PushConstantPayload(T value, std::uint32_t offset) : offset(offset) {
-        static_assert(sizeof(T) < MAX_PUSH_CONSTANT_SIZE, "T must be < MAX_PUSH_CONSTANT_SIZE");
-        static_assert(std::is_trivially_copy_constructible_v<T>,
-            "Push constants must be easily byte-copyable!");
-        std::memcpy(data.data(), &value, sizeof(T));
-    }
-};
 
 struct PushConstant {
     PushConstantPayload data;

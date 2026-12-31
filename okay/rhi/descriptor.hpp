@@ -5,7 +5,8 @@
 
 #pragma once
 
-#include <okay/rhi/graphics_pipeline.hpp>
+#include <okay/rhi/descriptor.hpp>
+#include <okay/rhi/program.hpp>
 
 #include <cstdint>
 #include <vulkan/vulkan.hpp>
@@ -79,6 +80,43 @@ class DescriptorAllocator {
    private:
     vk::Device _device;
     vk::DescriptorPool _vkDescriptorPool;
+};
+
+template <typename T>
+struct CanBePushConstantType : std::conditional_t<sizeof(std::remove_cvref_t<T>) < 128 &&
+                                                      std::is_trivially_constructible_v<T>,
+                                   std::true_type,
+                                   std::false_type> {};
+
+template <typename T>
+concept CanBePushConstant = CanBePushConstantType<T>::value;
+
+struct PushConstantDesc {
+    std::uint32_t size{0};
+    std::uint32_t offset{0};
+    ShaderStage stage{ShaderStage::VERTEX};
+
+    template <typename T>
+        requires CanBePushConstant<T>
+    static PushConstantDesc fromType(ShaderStage stage, std::uint32_t offset = 0) {
+        return PushConstantDesc {
+            .size = sizeof(T),
+            .offset = offset,
+            .stage = stage
+        };
+    }
+};
+
+struct PushConstantPayload {
+    // guaranteed minimum according to Vulkan spec
+    static constexpr std::size_t MAX_PUSH_CONSTANT_SIZE = 128;
+    std::array<std::uint8_t, MAX_PUSH_CONSTANT_SIZE> blob;
+    std::uint32_t offset;
+
+    template <typename T> requires CanBePushConstant<T>
+    PushConstantPayload(T value, std::uint32_t offset) : offset(offset) {
+        std::memcpy(blob.data(), &value, sizeof(T));
+    }
 };
 
 }  // namespace okay::rhi

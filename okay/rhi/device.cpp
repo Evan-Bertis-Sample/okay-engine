@@ -231,6 +231,15 @@ Program RenderDevice::createProgram(const ProgramDescription& desc) {
     return Program(_vkDevice, desc);
 }
 
+DescriptorAllocator RenderDevice::createDescriptorAllocator(const DescriptorAllocatorDescription &desc) {
+    return DescriptorAllocator(_vkDevice, desc);
+}
+
+DescriptorLayout RenderDevice::createDescriptorLayout(const DescriptorLayoutDescription &desc) {
+    return DescriptorLayout(_vkDevice, desc);
+}
+
+
 void RenderDevice::immediateSubmit(std::function<void(RenderDevice::ImmediateSubmitContext)> fn) {
     _imFence.reset();
     _imCb.reset();
