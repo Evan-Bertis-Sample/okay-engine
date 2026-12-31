@@ -65,7 +65,7 @@ struct Blit {
 };
 
 struct DrawIndexed {
-    std::uint32_t vertexCount;
+    std::uint32_t indexCount;
     std::uint32_t instanceCount;
     std::uint32_t firstIndex;
     std::int32_t vertexOffset{0};

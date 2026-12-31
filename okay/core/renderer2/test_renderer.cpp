@@ -56,7 +56,8 @@ void TestRenderer::initialize() {
     // Vertex buffer
     _resources.vertexBuffer = _device.createBuffer({
         .size = data.vertices.size() * sizeof(MeshVertex),
-        .usage = rhi::BufferUsage::VERTEX | rhi::BufferUsage::TRANSFER_DEST | rhi::BufferUsage::DEVICE_ADDRESS,
+        .usage = rhi::BufferUsage::VERTEX | rhi::BufferUsage::TRANSFER_DEST |
+                 rhi::BufferUsage::DEVICE_ADDRESS,
         .memoryAccess = rhi::BufferMemoryAccess::GPU_ONLY,
     });
     // Index buffer
@@ -215,8 +216,8 @@ void TestRenderer::renderNextFrame() {
     });
 
     TestPushConstants pushConstantData{
-        .renderMatrix = glm::ortho(-1.0f, 1.0f, -1.0f, 1.0f, 0.1f, 1000.0f) *
-                        glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, 10.0f)),
+        .renderMatrix = glm::orthoRH_ZO(-5.0f, 5.0f, -5.0f, 5.0f, 0.1f, 1000.0f) *
+                        glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, -10.0f)),
         .vertexBufferAddr = _resources.vertexBuffer->getAddr(),
     };
 
@@ -227,8 +228,8 @@ void TestRenderer::renderNextFrame() {
     });
 
     cb.add(rhi::cmd::DrawIndexed{
-        .vertexCount =
-            static_cast<std::uint32_t>(_resources.vertexBuffer->size() / sizeof(MeshVertex)),
+        .indexCount =
+            static_cast<std::uint32_t>(_resources.indexBuffer->size() / sizeof(std::uint32_t)),
         .instanceCount = 1,
         .firstIndex = 0,
         .firstInstance = 0,
