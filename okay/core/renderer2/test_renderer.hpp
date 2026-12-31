@@ -13,6 +13,7 @@
 #include <okay/rhi/command_buffer.hpp>
 #include <okay/rhi/descriptor.hpp>
 #include <okay/rhi/device.hpp>
+#include <okay/rhi/buffer.hpp>
 #include <okay/rhi/graphics_pipeline.hpp>
 #include <okay/rhi/synchronization.hpp>
 
@@ -24,6 +25,7 @@ struct TestRendererSettings {
 
 struct TestPushConstants {
     glm::mat4 renderMatrix;
+    rhi::BufferAddress vertexBufferAddr;
 };
 
 class TestRenderer : public System<SystemScope::ENGINE> {

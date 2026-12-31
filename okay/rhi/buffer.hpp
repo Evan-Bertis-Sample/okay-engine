@@ -40,10 +40,15 @@ struct BufferDescription {
     BufferMemoryAccess memoryAccess{BufferMemoryAccess::GPU_ONLY};
 };
 
+// mildly strict type-safe wrapper instead of passing a u64 everywhere
+enum class BufferAddress : std::uint64_t {};
+
 class Buffer {
    public:
     Buffer() {}
     Buffer(vk::Device device, VmaAllocator allocator, BufferDescription description);
+
+    BufferAddress getAddr() const;
 
     vk::Buffer toVk() const {
         return _vkBuffer;
@@ -67,6 +72,7 @@ class Buffer {
 
    private:
     BufferDescription _desc;
+    vk::Device _vkDevice;
     vk::Buffer _vkBuffer;
     VmaAllocation _vmaAllocation;
     VmaAllocationInfo _vmaAllocInfo;

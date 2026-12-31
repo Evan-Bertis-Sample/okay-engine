@@ -7,7 +7,7 @@
 
 namespace okay::rhi {
 
-Buffer::Buffer(vk::Device device, VmaAllocator allocator, BufferDescription desc) : _desc(desc) {
+Buffer::Buffer(vk::Device device, VmaAllocator allocator, BufferDescription desc) : _desc(desc), _vkDevice(device) {
     vk::BufferCreateInfo bufferCI{
         .size = desc.size,
         .usage = Convert::toVkBufferSuage(desc.usage),
@@ -40,6 +40,14 @@ Buffer::Buffer(vk::Device device, VmaAllocator allocator, BufferDescription desc
         reinterpret_cast<VkBuffer*>(&_vkBuffer),
         &_vmaAllocation,
         &_vmaAllocInfo);
+}
+
+BufferAddress Buffer::getAddr() const {
+    vk::BufferDeviceAddressInfo bdaInfo {
+        .buffer = _vkBuffer
+    };
+    vk::DeviceAddress addr = _vkDevice.getBufferAddress(bdaInfo);
+    return BufferAddress{addr};
 }
 
 bool Buffer::setData(const void* data, std::uint32_t size, std::uint32_t offset) {
