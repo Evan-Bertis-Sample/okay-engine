@@ -3,6 +3,7 @@
 #include <okay/core/asset/asset_util.hpp>
 #include <okay/core/engine/engine.hpp>
 #include <okay/core/renderer/mesh.hpp>
+#include <okay/core/renderer/primitive.hpp>
 #include <okay/rhi/buffer.hpp>
 #include <okay/rhi/commands.hpp>
 #include <okay/rhi/device.hpp>
@@ -15,6 +16,7 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
+#include <glm/gtx/euler_angles.hpp>
 #include <span>
 
 namespace okay {
@@ -51,7 +53,7 @@ void TestRenderer::initialize() {
         .queueFamilyIndex = 0,  // TODO
     });
 
-    MeshData data = okay::load::engineMeshData("models/teapot.obj");
+    MeshData data = okay::primitives::box().build();
 
     // Vertex buffer
     _resources.vertexBuffer = _device.createBuffer({
@@ -129,6 +131,7 @@ void TestRenderer::initialize() {
                 .config =
                     rhi::TriangleRasterizerConfig{
                         .cullMode = rhi::CullMode::NONE,
+                        .polygonMode = rhi::PolygonMode::LINE,
                     },
             },
         .depthTest = {.enableDepthTest = false},
@@ -190,7 +193,7 @@ void TestRenderer::renderNextFrame() {
     _resources.colorHandle->transition(cb, {.destLayout = rhi::TextureLayout::GENERAL});
     cb.add(rhi::cmd::ClearColor{
         .texture = *_resources.colorHandle,
-        .color = glm::vec4(glm::sin(static_cast<float>(Engine.time->timeSinceStartMs()) / 500.0f)),
+        .color = glm::vec4(0.0f),
     });
 
     _resources.colorHandle->transition(
@@ -215,9 +218,13 @@ void TestRenderer::renderNextFrame() {
         .height = _device.window.height(),
     });
 
+    float t = static_cast<float>(Engine.time->timeSinceStartMs()) / 500.0f;
     TestPushConstants pushConstantData{
         .renderMatrix = glm::orthoRH_ZO(-5.0f, 5.0f, -5.0f, 5.0f, 0.1f, 1000.0f) *
-                        glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, -10.0f)),
+                        glm::lookAt(
+                            glm::vec3(glm::cos(t), 0.5f, glm::sin(t)) * 10.0f,
+                            glm::vec3(0.0f),
+                            glm::vec3(0.0f, 1.0f, 0.0f)),
         .vertexBufferAddr = _resources.vertexBuffer->getAddr(),
     };
 

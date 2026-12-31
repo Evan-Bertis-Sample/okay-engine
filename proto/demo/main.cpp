@@ -17,13 +17,13 @@ static okay::ECSEntity s_camera;
 extern "C" OKAY_EXPORT void create(okay::Game* game, int argc, char* args[]) {
     okay::WindowConfig surfaceConfig;
     surfaceConfig.width = 800;
-    surfaceConfig.height = 480;
+    surfaceConfig.height = 800;
     surfaceConfig.title = "Okay Engine Demo";
 
     game->addSystems(std::make_unique<okay::ECS>(),
             std::make_unique<okay::TweenEngine>(),
             std::make_unique<okay::TestRenderer>(
-                okay::TestRendererSettings{.surfaceConfig = surfaceConfig}))
+                okay::TestRendererSettings{.windowConfig = surfaceConfig}))
         .onInitialize(__gameInitialize)
         .onUpdate(__gameUpdate)
         .onShutdown(__gameShutdown);

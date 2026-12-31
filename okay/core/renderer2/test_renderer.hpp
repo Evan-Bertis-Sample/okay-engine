@@ -20,7 +20,7 @@
 namespace okay {
 
 struct TestRendererSettings {
-    WindowConfig surfaceConfig;
+    WindowConfig windowConfig;
 };
 
 struct TestPushConstants {
@@ -33,7 +33,8 @@ class TestRenderer : public System<SystemScope::ENGINE> {
     TestRenderer(TestRendererSettings settings)
         : _settings(settings),
           _device(rhi::RenderDeviceConfig{
-              .applicationName = settings.surfaceConfig.title,
+              .applicationName = settings.windowConfig.title,
+              .windowConfig = settings.windowConfig,
           }) {}
 
     void initialize() override;

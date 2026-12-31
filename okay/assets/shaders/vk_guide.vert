@@ -9,6 +9,7 @@ struct Vertex {
     vec3 normal;
     vec3 color;
     vec2 uv;
+    float pad;
 };
 
 layout(buffer_reference, std430) readonly buffer VertexBuffer {
