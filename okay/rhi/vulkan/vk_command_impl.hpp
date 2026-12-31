@@ -275,15 +275,11 @@ inline void addToCb(vk::CommandBuffer buffer, cmd::BindIndexBuffer bind) {
 
 template <>
 inline void addToCb(vk::CommandBuffer buffer, cmd::PushConstant push) {
-    vk::PushConstantsInfo pcInfo{
-        .layout = push.layout.toVk(),
-        .stageFlags = Convert::toVkShaderStage(push.stage),
-        .offset = push.data.offset,
-        .size = push.data.blob.size(),
-        .pValues = push.data.blob.data(),
-    };
-
-    buffer.pushConstants2(&pcInfo);
+    buffer.pushConstants(push.layout.toVk(),
+        Convert::toVkShaderStage(push.stage),
+        push.data.offset,
+        push.data.blob.size(),
+        push.data.blob.data());
 };
 
 }  // namespace okay::rhi::vkimpl
