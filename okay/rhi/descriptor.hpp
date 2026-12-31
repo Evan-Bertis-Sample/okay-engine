@@ -108,10 +108,11 @@ struct PushConstantPayload {
     static constexpr std::size_t MAX_PUSH_CONSTANT_SIZE = 128;
     std::array<std::uint8_t, MAX_PUSH_CONSTANT_SIZE> blob;
     std::uint32_t offset;
+    std::uint32_t size;
 
     template <typename T>
         requires CanBePushConstant<T>
-    PushConstantPayload(T value, std::uint32_t offset) : offset(offset) {
+    PushConstantPayload(T value, std::uint32_t offset) : offset(offset), size(sizeof(T)) {
         std::memcpy(blob.data(), &value, sizeof(T));
     }
 };

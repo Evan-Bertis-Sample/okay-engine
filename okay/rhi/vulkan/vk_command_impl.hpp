@@ -278,7 +278,7 @@ inline void addToCb(vk::CommandBuffer buffer, cmd::PushConstant push) {
     buffer.pushConstants(push.layout.toVk(),
         Convert::toVkShaderStage(push.stage),
         push.data.offset,
-        push.data.blob.size(),
+        push.data.size,
         push.data.blob.data());
 };
 
