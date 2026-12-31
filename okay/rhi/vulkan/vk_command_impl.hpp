@@ -208,7 +208,12 @@ inline void addToCb(vk::CommandBuffer buffer, cmd::Blit blit) {
 
 template <>
 inline void addToCb(vk::CommandBuffer buffer, cmd::DrawIndexed d) {
-    buffer.draw(d.indexCount, d.instanceCount, d.firstIndex, d.firstInstance);
+    buffer.drawIndexed(
+        d.indexCount,
+        d.instanceCount,
+        d.firstIndex,
+        0,
+        d.firstInstance);
 }
 
 template <>

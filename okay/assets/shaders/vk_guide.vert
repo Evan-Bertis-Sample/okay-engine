@@ -29,6 +29,6 @@ void main()
     Vertex v = PushConstants.vertexBuffer.vertices[gl_VertexIndex];
     // output data
     gl_Position = PushConstants.render_matrix * vec4(v.position, 1.0f);
-    outColor = v.color.xyz;
+    outColor = vec3(v.uv, 0.0f);
     outUV = v.uv;
 }

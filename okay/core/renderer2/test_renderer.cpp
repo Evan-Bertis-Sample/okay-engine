@@ -15,6 +15,7 @@
 #include <functional>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/random.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include <glm/gtx/euler_angles.hpp>
 #include <span>
@@ -53,7 +54,17 @@ void TestRenderer::initialize() {
         .queueFamilyIndex = 0,  // TODO
     });
 
-    MeshData data = okay::primitives::box().build();
+    MeshData data = okay::load::engineMeshData("models/teapot.obj");
+    // MeshData data = okay::primitives::uvSphere().radiusSet(5.0f).build(
+    //     [](const MeshVertex& vertex, const auto &builder) -> MeshVertex {
+    //         return {
+    //             vertex.position,
+    //             vertex.normal,
+    //             glm::normalize(glm::ballRand(1.0f)),
+    //             vertex.uv
+    //         };
+    //     }
+    // );
 
     // Vertex buffer
     _resources.vertexBuffer = _device.createBuffer({
@@ -131,10 +142,15 @@ void TestRenderer::initialize() {
                 .config =
                     rhi::TriangleRasterizerConfig{
                         .cullMode = rhi::CullMode::NONE,
-                        .polygonMode = rhi::PolygonMode::LINE,
+                        .polygonMode = rhi::PolygonMode::FILL,
+                        .winding = rhi::Winding::CCW,
                     },
             },
-        .depthTest = {.enableDepthTest = false},
+        .depthTest = {
+            .enableDepthTest = false,
+            .writeDepth = true,
+            .depthCompareOp = rhi::CompareOp::LESS,
+        },
         .colorFormat = _resources.colorHandle->format(),
         .depthStencilFormat = _resources.depthStencilHandle->format(),
         .stages = stages,
@@ -185,7 +201,7 @@ void TestRenderer::renderNextFrame() {
     cb.reset();
     cb.begin(_device.getGraphicsQueue());
 
-    cb.add(rhi::cmd::BindVertexBuffer{.vertexBuffer = *_resources.vertexBuffer});
+    // cb.add(rhi::cmd::BindVertexBuffer{.vertexBuffer = *_resources.vertexBuffer});
 
     cb.add(rhi::cmd::BindIndexBuffer{
         .indexBuffer = *_resources.indexBuffer, .type = rhi::IndexType::UINT32});
@@ -220,9 +236,9 @@ void TestRenderer::renderNextFrame() {
 
     float t = static_cast<float>(Engine.time->timeSinceStartMs()) / 500.0f;
     TestPushConstants pushConstantData{
-        .renderMatrix = glm::orthoRH_ZO(-5.0f, 5.0f, -5.0f, 5.0f, 0.1f, 1000.0f) *
+        .renderMatrix = glm::perspective(glm::radians(90.0f), 1.0f, 0.01f, 10000.0f) *
                         glm::lookAt(
-                            glm::vec3(glm::cos(t), 0.5f, glm::sin(t)) * 10.0f,
+                            glm::vec3(glm::cos(t), 0.5f, glm::sin(t)) * 50.0f,
                             glm::vec3(0.0f),
                             glm::vec3(0.0f, 1.0f, 0.0f)),
         .vertexBufferAddr = _resources.vertexBuffer->getAddr(),
