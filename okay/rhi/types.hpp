@@ -15,4 +15,9 @@ enum class IndexType : std::uint8_t {
     UINT32 = static_cast<std::uint8_t>(vk::IndexType::eUint32),
 };
 
+struct DepthStencilValue {
+    float depth;
+    std::uint32_t stencil;
+};
+
 }  // namespace okay::rhi

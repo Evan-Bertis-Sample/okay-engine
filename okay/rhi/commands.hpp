@@ -49,8 +49,10 @@ struct BeginRendering {
     // (and it will make the image for you!)
     const GraphicsPipelineDescription& gpDesc;
     Texture color;
-    Texture depth;
-    Texture stencil;
+    Texture depthStencil;
+
+    Option<glm::vec4> clearColorValue;
+    Option<DepthStencilValue> clearDepthStencilValue;
 };
 
 struct EndRendering {};

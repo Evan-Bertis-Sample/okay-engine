@@ -61,8 +61,9 @@ inline void addToCb(vk::CommandBuffer buffer, T command) = delete;
 template <>
 inline void addToCb(vk::CommandBuffer buffer, cmd::SetViewport setVp) {
     vk::Viewport vp{
+        .y = setVp.height,
         .width = setVp.width,
-        .height = setVp.height,
+        .height = -setVp.height,
         .minDepth = setVp.minDepth,
         .maxDepth = setVp.maxDepth,
     };
@@ -208,12 +209,7 @@ inline void addToCb(vk::CommandBuffer buffer, cmd::Blit blit) {
 
 template <>
 inline void addToCb(vk::CommandBuffer buffer, cmd::DrawIndexed d) {
-    buffer.drawIndexed(
-        d.indexCount,
-        d.instanceCount,
-        d.firstIndex,
-        0,
-        d.firstInstance);
+    buffer.drawIndexed(d.indexCount, d.instanceCount, d.firstIndex, 0, d.firstInstance);
 }
 
 template <>
@@ -233,9 +229,30 @@ inline void addToCb(vk::CommandBuffer buffer, cmd::BeginRendering br) {
 
     vk::RenderingAttachmentInfo colorAttachment = texToAttachment(br.color, true);
     vk::RenderingAttachmentInfo depthAttachment =
-        texToAttachment(br.depth, br.gpDesc.depthTest.enableDepthTest);
+        texToAttachment(br.depthStencil, br.gpDesc.depthTest.enableDepthTest);
     vk::RenderingAttachmentInfo stencilAttachment =
-        texToAttachment(br.stencil, br.gpDesc.stencilTest.enableStencilTest);
+        texToAttachment(br.depthStencil, br.gpDesc.stencilTest.enableStencilTest);
+
+    if (br.clearColorValue.isSome()) {
+        colorAttachment.loadOp = vk::AttachmentLoadOp::eClear;
+        std::array<float, 4> channels = {
+            br.clearColorValue->r,
+            br.clearColorValue->g,
+            br.clearColorValue->b,
+            br.clearColorValue->a,
+        };
+        colorAttachment.clearValue.color = vk::ClearColorValue{channels};
+    }
+
+    if (br.clearDepthStencilValue.isSome()) {
+        depthAttachment.loadOp = vk::AttachmentLoadOp::eClear;
+        stencilAttachment.loadOp = vk::AttachmentLoadOp::eClear;
+
+        vk::ClearDepthStencilValue dsClearVal = vk::ClearDepthStencilValue{
+            br.clearDepthStencilValue->depth, br.clearDepthStencilValue->stencil};
+        depthAttachment.clearValue.depthStencil = dsClearVal;
+        stencilAttachment.clearValue.depthStencil = dsClearVal;
+    }
 
     vk::RenderingInfo renderInfo{
         .renderArea = rect,

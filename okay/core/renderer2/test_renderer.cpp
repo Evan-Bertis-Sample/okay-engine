@@ -141,13 +141,13 @@ void TestRenderer::initialize() {
             {
                 .config =
                     rhi::TriangleRasterizerConfig{
-                        .cullMode = rhi::CullMode::NONE,
+                        .cullMode = rhi::CullMode::BACK,
                         .polygonMode = rhi::PolygonMode::FILL,
                         .winding = rhi::Winding::CCW,
                     },
             },
         .depthTest = {
-            .enableDepthTest = false,
+            .enableDepthTest = true,
             .writeDepth = true,
             .depthCompareOp = rhi::CompareOp::LESS,
         },
@@ -207,10 +207,6 @@ void TestRenderer::renderNextFrame() {
         .indexBuffer = *_resources.indexBuffer, .type = rhi::IndexType::UINT32});
 
     _resources.colorHandle->transition(cb, {.destLayout = rhi::TextureLayout::GENERAL});
-    cb.add(rhi::cmd::ClearColor{
-        .texture = *_resources.colorHandle,
-        .color = glm::vec4(0.0f),
-    });
 
     _resources.colorHandle->transition(
         cb, {.destLayout = rhi::TextureLayout::COLOR_ATTACHMENT_OPTIMAL});
@@ -220,7 +216,12 @@ void TestRenderer::renderNextFrame() {
     cb.add(rhi::cmd::BeginRendering{
         .gpDesc = _graphicsPipeline.desc(),
         .color = *_resources.colorHandle,
-        .depth = *_resources.depthStencilHandle,
+        .depthStencil = *_resources.depthStencilHandle,
+        .clearColorValue = glm::vec4(0.0f),
+        .clearDepthStencilValue = rhi::DepthStencilValue {
+            .depth = 1.0f,
+            .stencil = 0
+        },
     });
 
     _graphicsPipeline.bind(cb);
@@ -238,7 +239,7 @@ void TestRenderer::renderNextFrame() {
     TestPushConstants pushConstantData{
         .renderMatrix = glm::perspective(glm::radians(90.0f), 1.0f, 0.01f, 10000.0f) *
                         glm::lookAt(
-                            glm::vec3(glm::cos(t), 0.5f, glm::sin(t)) * 50.0f,
+                            glm::vec3(glm::cos(t), 0.5f, glm::sin(t)) * 30.0f,
                             glm::vec3(0.0f),
                             glm::vec3(0.0f, 1.0f, 0.0f)),
         .vertexBufferAddr = _resources.vertexBuffer->getAddr(),
