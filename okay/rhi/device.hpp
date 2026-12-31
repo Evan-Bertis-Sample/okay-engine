@@ -8,12 +8,12 @@
 #include <okay/platform/window.hpp>
 #include <okay/rhi/buffer.hpp>
 #include <okay/rhi/command_buffer.hpp>
+#include <okay/rhi/descriptor.hpp>
 #include <okay/rhi/graphics_pipeline.hpp>
 #include <okay/rhi/swapchain.hpp>
 #include <okay/rhi/synchronization.hpp>
 #include <okay/rhi/texture.hpp>
 #include <okay/rhi/vma.hpp>
-#include <okay/rhi/descriptor.hpp>
 #include <okay/util/logger.hpp>
 #include <okay/util/object_pool.hpp>
 #include <okay/util/result.hpp>

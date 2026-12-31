@@ -50,7 +50,8 @@ DescriptorAllocator::DescriptorAllocator(vk::Device device, DescriptorAllocatorD
             // ugly but easy
             maxSets += p.poolSize;
             return vk::DescriptorPoolSize{
-                .type = Convert::toVkDescriptorType(p.type), .descriptorCount = p.poolSize,
+                .type = Convert::toVkDescriptorType(p.type),
+                .descriptorCount = p.poolSize,
             };
         });
 

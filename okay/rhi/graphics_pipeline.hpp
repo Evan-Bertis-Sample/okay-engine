@@ -5,9 +5,9 @@
 
 #pragma once
 
+#include <okay/rhi/descriptor.hpp>
 #include <okay/rhi/program.hpp>
 #include <okay/rhi/texture.hpp>
-#include <okay/rhi/descriptor.hpp>
 
 #include <cstdint>
 #include <variant>

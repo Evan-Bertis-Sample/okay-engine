@@ -99,11 +99,7 @@ struct PushConstantDesc {
     template <typename T>
         requires CanBePushConstant<T>
     static PushConstantDesc fromType(ShaderStage stage, std::uint32_t offset = 0) {
-        return PushConstantDesc {
-            .size = sizeof(T),
-            .offset = offset,
-            .stage = stage
-        };
+        return PushConstantDesc{.size = sizeof(T), .offset = offset, .stage = stage};
     }
 };
 
@@ -113,7 +109,8 @@ struct PushConstantPayload {
     std::array<std::uint8_t, MAX_PUSH_CONSTANT_SIZE> blob;
     std::uint32_t offset;
 
-    template <typename T> requires CanBePushConstant<T>
+    template <typename T>
+        requires CanBePushConstant<T>
     PushConstantPayload(T value, std::uint32_t offset) : offset(offset) {
         std::memcpy(blob.data(), &value, sizeof(T));
     }

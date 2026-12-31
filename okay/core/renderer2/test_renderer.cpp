@@ -218,8 +218,9 @@ void TestRenderer::renderNextFrame() {
         .renderMatrix = glm::ortho(-1.0f, 1.0f, -1.0f, 1.0f, 0.1f, 1000.0f) *
                         glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, 10.0f))};
 
-    cb.add(rhi::cmd::PushConstant {
-        .data = rhi::PushConstantPayload(pushConstantData, 0), .stage = rhi::ShaderStage::VERTEX,
+    cb.add(rhi::cmd::PushConstant{
+        .data = rhi::PushConstantPayload(pushConstantData, 0),
+        .stage = rhi::ShaderStage::VERTEX,
         .layout = _graphicsPipeline.getLayout(),
     });
 

@@ -82,29 +82,25 @@ GraphicsPipeline::GraphicsPipeline(vk::Device device, const GraphicsPipelineDesc
 
     std::vector<vk::DescriptorSetLayout> dsLayouts;
     dsLayouts.reserve(desc.layouts.size());
-    std::transform(
-        desc.layouts.begin(),
+    std::transform(desc.layouts.begin(),
         desc.layouts.end(),
         std::back_inserter(dsLayouts),
-        [](const DescriptorLayout &dLayout) -> vk::DescriptorSetLayout {
+        [](const DescriptorLayout& dLayout) -> vk::DescriptorSetLayout {
             return dLayout.toVk();
-        }
-    );
+        });
 
     std::vector<vk::PushConstantRange> pcRanges;
     dsLayouts.reserve(desc.pushConstants.size());
-    std::transform(
-        desc.pushConstants.begin(),
+    std::transform(desc.pushConstants.begin(),
         desc.pushConstants.end(),
         std::back_inserter(pcRanges),
-        [](const PushConstantDesc & pcDesc) -> vk::PushConstantRange {
-            return vk::PushConstantRange {
+        [](const PushConstantDesc& pcDesc) -> vk::PushConstantRange {
+            return vk::PushConstantRange{
                 .stageFlags = Convert::toVkShaderStage(pcDesc.stage),
                 .offset = pcDesc.offset,
                 .size = pcDesc.size,
             };
-        }
-    );
+        });
 
     vk::PipelineLayoutCreateInfo layoutCI{
         .setLayoutCount = static_cast<std::uint32_t>(desc.layouts.size()),

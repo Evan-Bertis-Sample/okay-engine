@@ -89,7 +89,6 @@ struct BindIndexBuffer {
     IndexType type{IndexType::UINT32};
 };
 
-
 struct PushConstant {
     PushConstantPayload data;
     ShaderStage stage;
