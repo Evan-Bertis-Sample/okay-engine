@@ -4,7 +4,7 @@ if(NOT DEFINED OKAY_PLATFORM)
     if(WIN32)
         set(OKAY_PLATFORM "windows")
     elseif(UNIX AND NOT APPLE)
-        set(OKAY_PLATFORM "rpi")
+        set(OKAY_PLATFORM "linux")
     elseif(APPLE)
         set(OKAY_PLATFORM "macos")
     else()
@@ -26,8 +26,20 @@ target_include_directories(okay_platform PRIVATE
  ${OKAY_VENDOR_DIR}/glad/include
 )
 
-# sockpp
+target_link_libraries(okay_platform PRIVATE Vulkan::Headers)
+target_compile_definitions(okay_platform PUBLIC
+    ${VULKAN_COMPILE_FLAGS}
+)
 
+# platform-headers
+file(GLOB OKAY_PLATFORM_HEADERS ${CMAKE_CURRENT_LIST_DIR}/*.hpp)
+
+target_sources(okay_rhi PRIVATE
+    ${OKAY_PLATFORM_SOURCES}
+)
+
+
+# sockpp
 set(SOCKPP_BUILD_SHARED OFF CACHE BOOL "" FORCE)
 set(SOCKPP_BUILD_STATIC ON CACHE BOOL "" FORCE)
 set(SOCKPP_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
@@ -42,11 +54,4 @@ add_subdirectory(
 target_link_libraries(okay_platform PUBLIC sockpp-static)
 target_link_libraries(okay_platform PRIVATE okay_util)
 
-# if(WIN32)
-#     set_target_properties(sockpp-static PROPERTIES
-#         RUNTIME_OUTPUT_DIRECTORY $<TARGET_FILE_DIR:okay_runtime>
-#     )
-# endif()
-
-# Let the backend subdir add sources/defs/libs to 'okay_platform'
-add_subdirectory(${OKAY_PLATFORM})
+add_subdirectory(glfw)

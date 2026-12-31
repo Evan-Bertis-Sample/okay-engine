@@ -3,8 +3,7 @@
 //
 // shader_loader.hpp - Okay Engine
 
-#ifndef __SHADER_LOADER_H__
-#define __SHADER_LOADER_H__
+#pragma once
 
 #include <okay/core/asset/asset.hpp>
 #include <okay/core/renderer/material.hpp>
@@ -76,4 +75,3 @@ struct AssetLoader<Shader> {
 };
 
 }  // namespace okay
-#endif  // __SHADER_LOADER_H__

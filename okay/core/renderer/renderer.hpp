@@ -17,7 +17,7 @@
 #include <okay/core/renderer/mesh.hpp>
 #include <okay/core/renderer/primitive.hpp>
 #include <okay/core/renderer/render_world.hpp>
-#include <okay/core/renderer/surface.hpp>
+#include <okay/platform/window.hpp>
 #include <okay/util/singleton.hpp>
 
 #include <cstdint>
@@ -25,7 +25,7 @@
 namespace okay {
 
 struct RendererSettings {
-    SurfaceConfig surfaceConfig;
+    WindowConfig surfaceConfig;
     RenderPipeline pipeline;
     bool enableIMGUI{true};
 };
@@ -38,7 +38,7 @@ class Renderer : public System<SystemScope::ENGINE> {
 
     explicit Renderer(RendererSettings settings)
         : _surfaceConfig(settings.surfaceConfig),
-          _surface(std::make_unique<Surface>(settings.surfaceConfig)),
+          _surface(std::make_unique<Window>(settings.surfaceConfig)),
           _renderTargetPool(settings.surfaceConfig.width, settings.surfaceConfig.height),
           _pipeline(std::move(settings.pipeline)),
           _imguiImpl(std::make_unique<IMGUIImpl>()),
@@ -89,13 +89,13 @@ class Renderer : public System<SystemScope::ENGINE> {
     }
 
    private:
-    SurfaceConfig _surfaceConfig;
+    WindowConfig _surfaceConfig;
     RenderWorld _world;
     MeshBuffer _meshBuffer;
     RenderPipeline _pipeline;
     RenderTargetPool _renderTargetPool;
     MaterialRegistry _materialRegistry;
-    std::unique_ptr<Surface> _surface;
+    std::unique_ptr<Window> _surface;
     std::unique_ptr<IMGUIImpl> _imguiImpl;
     bool _imguiEnabled{false};
     bool _imguiInitialized{false};

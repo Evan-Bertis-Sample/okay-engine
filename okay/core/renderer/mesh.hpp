@@ -15,10 +15,11 @@
 namespace okay {
 
 struct MeshVertex {
-    glm::vec3 position{0.0f, 0.0f, 0.0f};
-    glm::vec3 normal{0.0f, 0.0f, 0.0f};
-    glm::vec3 color{1.0f, 1.0f, 1.0f};
-    glm::vec2 uv{0.0f, 0.0f};
+    alignas(16) glm::vec3 position{0.0f, 0.0f, 0.0f};
+    alignas(16) glm::vec3 normal{0.0f, 0.0f, 0.0f};
+    alignas(16) glm::vec3 color{1.0f, 1.0f, 1.0f};
+    alignas(8) glm::vec2 uv{0.0f, 0.0f};
+    float pad{0.0f};
 
     static std::size_t numFloats() {
         return 3 + 3 + 3 + 2;
