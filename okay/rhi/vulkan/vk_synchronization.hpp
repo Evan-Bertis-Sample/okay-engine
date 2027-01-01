@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Okay Engine contributors
 // SPDX-License-Identifier: MIT
 //
-// synchronization.hpp - Okay Engine
+// vk_synchronization.hpp - Okay Engine
 
 #pragma once
 

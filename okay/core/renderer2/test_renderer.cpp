@@ -252,7 +252,7 @@ void TestRenderer::renderNextFrame() {
     });
 
     cb.add(rhi::cmd::DrawIndexed{
-        .indexCount =
+        .indegxCount =
             static_cast<std::uint32_t>(_resources.indexBuffer->size() / sizeof(std::uint32_t)),
         .instanceCount = 1,
         .firstIndex = 0,
